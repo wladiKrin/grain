@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grain/gear/gear_controller.dart';
+import 'package:grain/quicklog/queue.dart';
 import 'package:grain/rolls/model.dart';
 import 'package:grain/rolls/roll_controller.dart';
 import 'package:grain/rolls/ui/roll_screen.dart';
@@ -120,6 +121,23 @@ void main() {
   List<String> labels(WidgetTester t) => [
     for (final f in rolls.activeFrames) f.label,
   ];
+
+  testWidgets('frames without a location are marked when others have one', (
+    t,
+  ) async {
+    await start(t, n: 2);
+    final first = rolls.activeFrames.first;
+    await t.runAsync(
+      () => rolls.applyQuickLog([
+        QuickFix(
+          id: first.id,
+          fix: const GeoFix(latitude: 38.7, longitude: -9.1),
+        ),
+      ]),
+    );
+    await pumpScreen(t);
+    expect(find.bySemanticsLabel('No location'), findsOneWidget);
+  });
 
   group('Shooting', () {
     testWidgets('the switch shows only on the active roll', (t) async {

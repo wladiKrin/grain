@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../gear/gear_controller.dart';
 import '../../gear/model.dart';
+import '../../quicklog/no_location.dart';
 import '../../settings/settings.dart';
 import '../../ui/haptics.dart';
 import '../../ui/permissions.dart';
@@ -318,6 +319,7 @@ class _RollScreenState extends State<RollScreen> {
     int i,
     MaterialLocalizations loc, {
     required bool multiCamera,
+    bool noLocation = false,
   }) {
     final e = f.exposure;
     final over = overrun(roll, f.number);
@@ -393,6 +395,30 @@ class _RollScreenState extends State<RollScreen> {
                       Text(
                         detail,
                         style: TextStyle(color: g.secondary, fontSize: 13),
+                      ),
+                    if (noLocation)
+                      Semantics(
+                        container: true,
+                        label: 'No location',
+                        excludeSemantics: true,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 3,
+                          children: [
+                            Icon(
+                              Icons.location_off_outlined,
+                              size: 14,
+                              color: g.secondary,
+                            ),
+                            Text(
+                              'No location',
+                              style: TextStyle(
+                                color: g.secondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     if (e.iso != null)
                       Semantics(
@@ -476,6 +502,7 @@ class _RollScreenState extends State<RollScreen> {
     final loc = MaterialLocalizations.of(context);
     final frames = _frames ?? const <Frame>[];
     final multi = isMultiCamera(roll, frames);
+    final noLocation = framesMissingLocation(frames);
     return Scaffold(
       appBar: AppBar(
         title: Text('Roll ${roll.number}'),
@@ -520,7 +547,14 @@ class _RollScreenState extends State<RollScreen> {
         itemCount: frames.length + 1,
         itemBuilder: (context, i) => i == 0
             ? _header(roll, frames, loc)
-            : _row(roll, frames[i - 1], i - 1, loc, multiCamera: multi),
+            : _row(
+                roll,
+                frames[i - 1],
+                i - 1,
+                loc,
+                multiCamera: multi,
+                noLocation: noLocation.contains(frames[i - 1].id),
+              ),
       ),
     );
   }
