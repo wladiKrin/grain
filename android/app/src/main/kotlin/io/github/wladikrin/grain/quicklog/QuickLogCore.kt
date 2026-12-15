@@ -1,0 +1,134 @@
+package io.github.wladikrin.grain.quicklog
+
+/** One value of a stepper scale: what it shows and its nominal value (f-number or seconds). */
+data class Step(val label: String, val value: Double)
+
+/** A lens the widget may cycle to, with its apertures at [focal]. */
+data class LensScale(val id: String, val make: String, val name: String, val focal: Double, val apertures: List<Step>)
+
+/** The settings the next quick-logged frame gets (lib/quicklog/next_settings.dart). */
+data class Next(
+    val aperture: Double?,
+    val apertureLabel: String?,
+    val shutter: String?,
+    val seconds: Double?,
+    val lensId: String?,
+    val lensMake: String?,
+    val lensName: String?,
+    val focal: Double?,
+)
+
+data class RollInfo(
+    val id: String,
+    val number: Int,
+    val film: String,
+    val camera: String,
+    val size: Int,
+    val nextNumber: Int,
+    val iso: Int,
+    val lastFrameId: String?,
+)
+
+/** The app's view of the active roll (lib/quicklog/mirror.dart). */
+data class Mirror(
+    val roll: RollInfo?,
+    val saveLocation: Boolean,
+    val shooting: Boolean,
+    val lockScreenLocation: Boolean,
+    val next: Next,
+    val shutters: List<Step>,
+    val lenses: List<LensScale>,
+)
+
+/** A queue entry for the app to apply (lib/quicklog/queue.dart). */
+sealed interface Op { val id: String }
+
+data class Add(
+    override val id: String,
+    val rollId: String,
+    val takenAtMs: Long,
+    val utcOffsetMinutes: Int,
+    val iso: Int,
+    val settings: Next,
+) : Op
+
+data class Fix(override val id: String, val lat: Double, val lon: Double, val accuracy: Float?) : Op
+
+data class Remove(override val id: String) : Op
+
+/** Widget stepper changes, valid while the roll's last frame is still [afterFrameId]. */
+data class Override(val rollId: String, val afterFrameId: String?, val next: Next)
+
+/** Quick-log rules without the Android framework (unit-tested). */
+object QuickLogCore {
+    /** The adds not undone later in [ops]. */
+    fun pendingAdds(ops: List<Op>): List<Add> {
+        val removed = ops.filterIsInstance<Remove>().map { it.id }.toSet()
+        return ops.filterIsInstance<Add>().filter { it.id !in removed }
+    }
+
+    private fun addsOf(m: Mirror, ops: List<Op>): List<Add> {
+        val roll = m.roll ?: return emptyList()
+        return pendingAdds(ops).filter { it.rollId == roll.id }
+    }
+
+    /** For display: the app numbers frames when it applies the queue. */
+    fun nextNumber(m: Mirror, ops: List<Op>): Int? {
+        val roll = m.roll ?: return null
+        return roll.nextNumber + addsOf(m, ops).size
+    }
+
+    fun lastFrameId(m: Mirror, ops: List<Op>): String? =
+        addsOf(m, ops).lastOrNull()?.id ?: m.roll?.lastFrameId
+
+    fun effectiveNext(m: Mirror, ops: List<Op>, o: Override?): Next {
+        val roll = m.roll
+        if (o != null && roll != null && o.rollId == roll.id && o.afterFrameId == lastFrameId(m, ops)) return o.next
+        return addsOf(m, ops).lastOrNull()?.settings ?: m.next
+    }
+
+    fun canUndo(m: Mirror, ops: List<Op>, lastQuickId: String?): Boolean =
+        lastQuickId != null && lastQuickId == lastFrameId(m, ops)
+
+    fun stepAperture(m: Mirror, n: Next, dir: Int): Next {
+        val steps = lensOf(m, n)?.apertures ?: return n
+        val s = step(steps, n.aperture, dir) ?: return n
+        return n.copy(aperture = s.value, apertureLabel = s.label)
+    }
+
+    fun stepShutter(m: Mirror, n: Next, dir: Int): Next {
+        val s = step(m.shutters, n.seconds, dir) ?: return n
+        return n.copy(shutter = s.label, seconds = s.value)
+    }
+
+    /** The lens after the current one in the mirror's list, wrapping; the aperture snaps into its range. */
+    fun cycleLens(m: Mirror, n: Next): Next {
+        if (m.lenses.isEmpty()) return n
+        val i = m.lenses.indexOfFirst { it.id == n.lensId }
+        val l = m.lenses[(i + 1) % m.lenses.size]
+        val a = n.aperture?.let { nearest(l.apertures, it) }
+        return n.copy(
+            lensId = l.id,
+            lensMake = l.make,
+            lensName = l.name,
+            focal = l.focal,
+            aperture = a?.value ?: n.aperture,
+            apertureLabel = a?.label ?: n.apertureLabel,
+        )
+    }
+
+    fun frameLabel(n: Int): String = if (n == -1) "00" else n.toString()
+
+    private fun lensOf(m: Mirror, n: Next): LensScale? = m.lenses.firstOrNull { it.id == n.lensId }
+
+    /** One step from [current] in [steps], clamped; an empty value lands on the middle. */
+    private fun step(steps: List<Step>, current: Double?, dir: Int): Step? {
+        if (steps.isEmpty()) return null
+        if (current == null) return steps[steps.size / 2]
+        val i = steps.indexOf(nearest(steps, current))
+        return steps[(i + dir).coerceIn(0, steps.size - 1)]
+    }
+
+    private fun nearest(steps: List<Step>, v: Double): Step? =
+        steps.minByOrNull { kotlin.math.abs(kotlin.math.ln(it.value / v)) }
+}
