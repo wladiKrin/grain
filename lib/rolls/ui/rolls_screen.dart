@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../gear/gear_controller.dart';
+import '../../settings/settings.dart';
 import '../../ui/haptics.dart';
 import '../../ui/theme.dart';
 import '../model.dart';
@@ -21,12 +22,16 @@ class RollsScreen extends StatefulWidget {
     required this.haptics,
     this.onExport,
     this.onOpenMap,
+    this.settings,
   });
 
   final RollController rolls;
   final GearController gear;
   final Haptics haptics;
   final void Function(Roll roll)? onExport;
+
+  /// Passed to each [RollScreen] for its Shooting switch.
+  final Settings? settings;
 
   /// Opens the map of logged locations: every roll and reading when
   /// [rollId] is null, otherwise that roll's frames. Without it there is no
@@ -89,6 +94,7 @@ class _RollsScreenState extends State<RollsScreen> {
         rollId: r.id,
         onExport: widget.onExport,
         onOpenMap: widget.onOpenMap,
+        settings: widget.settings,
       ),
     ),
   );

@@ -6,7 +6,8 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * `grain/quicklog` method channel: `writeMirror {json}` stores the app's mirror and redraws the
- * surfaces; `takeQueue` returns the queued lines and empties the queue. Calls `queueChanged` on
+ * surfaces; `takeQueue` returns the queued lines and empties the queue; `takeShootingOff` says whether Stop
+ * was pressed in the notification (the flag ends when a mirror with Shooting off arrives). Calls `queueChanged` on
  * the app when a quick log happens while it runs.
  */
 class QuickLogPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
@@ -41,6 +42,7 @@ class QuickLogPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 result.success(null)
             }
             "takeQueue" -> result.success(store.takeQueue())
+            "takeShootingOff" -> result.success(store.takeShootingOff())
             else -> result.notImplemented()
         }
     }

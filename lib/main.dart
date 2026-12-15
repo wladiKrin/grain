@@ -435,6 +435,7 @@ class _GrainAppState extends State<GrainApp> {
         haptics: _haptics,
         onExport: _export,
         onOpenMap: _openMap,
+        settings: _settings,
       ),
     ),
   );

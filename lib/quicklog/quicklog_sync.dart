@@ -32,8 +32,12 @@ class QuickLogSync {
   Future<void> _draining = Future.value();
   bool _started = false;
 
-  /// Applies the queued quick logs, one drain after another.
+  /// Applies the queued quick logs (and a Stop from the notification), one
+  /// drain after another.
   Future<void> drain() => _draining = _draining.then((_) async {
+    if (await _channel.takeShootingOff()) {
+      await _settings.setShootingRollId(null);
+    }
     final lines = await _channel.takeQueue();
     if (lines.isEmpty) return;
     final dropped = await _rolls.applyQuickLog(parseQueue(lines));

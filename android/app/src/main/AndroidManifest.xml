@@ -7,6 +7,9 @@
          tile.openstreetmap.org, opentopomap.org), and only with one chosen
          (Offline by default). The meter never uses the network. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The roll notification while Shooting is on (quick log); asked for
+         when the switch is turned on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- MapLibre's own manifest asks for these; Grain does not need them.
          MapLibre is told whether it may go online (MapNetPlugin.kt) instead
          of asking Android for the network state. -->
@@ -47,6 +50,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <receiver
+            android:name=".quicklog.QuickLogReceiver"
+            android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

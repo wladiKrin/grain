@@ -96,7 +96,7 @@ object QuickLogger {
     /** A fix for [id], queued for the app whenever it arrives. */
     fun fixArrived(context: Context, id: String, lat: Double, lon: Double, accuracy: Float?) {
         QuickLogStore(context).append(Fix(id, lat, lon, accuracy))
-        queueChanged?.let { f -> main.post { f() } }
+        notifyApp()
     }
 
     private fun locate(context: Context, id: String, viaService: Boolean) {
@@ -114,6 +114,11 @@ object QuickLogger {
 
     private fun changed(context: Context) {
         Surfaces.refresh(context)
+        notifyApp()
+    }
+
+    /** Tells the running app (if any) to apply the queue and the Stop flag now. */
+    fun notifyApp() {
         queueChanged?.let { f -> main.post { f() } }
     }
 

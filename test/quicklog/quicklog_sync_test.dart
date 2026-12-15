@@ -16,12 +16,20 @@ import '../support/gear_fixtures.dart';
 class FakeQuickLogChannel implements QuickLogChannel {
   final mirrors = <Map<String, Object?>>[];
   final queue = <String>[];
+  bool shootingOff = false;
   @override
   void Function()? onQueueChanged;
 
   @override
   Future<void> writeMirror(Map<String, Object?> m) async =>
       mirrors.add(jsonDecode(jsonEncode(m)) as Map<String, Object?>);
+
+  @override
+  Future<bool> takeShootingOff() async {
+    final v = shootingOff;
+    shootingOff = false;
+    return v;
+  }
 
   @override
   Future<List<String>> takeQueue() async {
@@ -134,6 +142,20 @@ void main() {
     expect(channel.mirrors.last['shooting'], isFalse);
     expect(channel.mirrors.last['roll'], isNull);
   });
+
+  test(
+    'Stop in the notification turns Shooting off on the next drain',
+    () async {
+      final r = await start();
+      sync.start();
+      await settings.setShootingRollId(r.id);
+      channel.shootingOff = true;
+      await sync.drain();
+      expect(settings.shootingRollId, isNull);
+      await pumpEventQueue();
+      expect(channel.mirrors.last['shooting'], isFalse);
+    },
+  );
 
   test('dropped adds are reported', () async {
     final r = await start();

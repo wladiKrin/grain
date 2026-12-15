@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../gear/gear_controller.dart';
 import '../../gear/model.dart';
+import '../../settings/settings.dart';
 import '../../ui/haptics.dart';
+import '../../ui/permissions.dart';
+import '../../ui/switch_row.dart';
 import '../../ui/theme.dart';
 import '../model.dart';
 import '../numbering.dart';
@@ -34,6 +40,8 @@ class RollScreen extends StatefulWidget {
     required this.rollId,
     this.onExport,
     this.onOpenMap,
+    this.settings,
+    this.requestNotifications,
   });
 
   final RollController rolls;
@@ -44,6 +52,12 @@ class RollScreen extends StatefulWidget {
 
   /// Opens the map (see [RollsScreen.onOpenMap]); here with this roll.
   final void Function({String? rollId})? onOpenMap;
+
+  /// Holds the Shooting switch (quick log); without it there is none.
+  final Settings? settings;
+
+  /// Asks for the notification permission; defaults to the system prompt.
+  final Future<PermissionOutcome> Function()? requestNotifications;
 
   @override
   State<RollScreen> createState() => _RollScreenState();
@@ -61,13 +75,36 @@ class _RollScreenState extends State<RollScreen> {
   void initState() {
     super.initState();
     widget.rolls.addListener(_sync);
+    widget.settings?.addListener(_settingsChanged);
     _sync();
   }
 
   @override
   void dispose() {
     widget.rolls.removeListener(_sync);
+    widget.settings?.removeListener(_settingsChanged);
     super.dispose();
+  }
+
+  void _settingsChanged() => setState(() {});
+
+  static Future<PermissionOutcome> _askNotifications() async =>
+      outcomeOf(await Permission.notification.request());
+
+  Future<void> _setShooting(Roll roll, bool on) async {
+    final s = widget.settings!;
+    if (!on) return s.setShootingRollId(null);
+    final ask = widget.requestNotifications ?? _askNotifications;
+    if (await ask() != PermissionOutcome.granted) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Grain needs the notification permission for this.'),
+        ),
+      );
+      return;
+    }
+    await s.setShootingRollId(roll.id);
   }
 
   void _sync() {
@@ -259,6 +296,16 @@ class _RollScreenState extends State<RollScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(roll.notes, style: const TextStyle(fontSize: 15)),
+            ),
+          if (widget.settings case final s? when roll.isActive)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SwitchRow(
+                label: 'Shooting',
+                subtitle: 'Notification with Log and Undo',
+                value: s.shootingRollId == roll.id,
+                onChanged: (on) => unawaited(_setShooting(roll, on)),
+              ),
             ),
         ],
       ),

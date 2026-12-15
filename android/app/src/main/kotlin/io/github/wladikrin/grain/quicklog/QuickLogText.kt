@@ -1,0 +1,28 @@
+package io.github.wladikrin.grain.quicklog
+
+/** The words the notification, widgets and tile show (no Android framework; unit-tested). */
+object QuickLogText {
+    /** "f/8 · 1/125 · 105mm"; the parts that are set. */
+    fun settings(n: Next): String {
+        val parts = listOfNotNull(n.apertureLabel, n.shutter, n.focal?.let { "${num(it)}mm" })
+        return if (parts.isEmpty()) "No settings yet" else parts.joinToString(" · ")
+    }
+
+    /** [last]: the last quick-logged frame and its time of day, while it can be undone. */
+    fun title(roll: RollInfo, next: String, last: Pair<QuickLogStore.Last, String>?): String =
+        if (last != null) {
+            "Frame ${last.first.label} logged ${last.second}"
+        } else {
+            "Roll ${roll.number} · next ${count(roll, next)}"
+        }
+
+    fun text(roll: RollInfo, next: String, n: Next, last: Pair<QuickLogStore.Last, String>?): String =
+        if (last != null) "Next ${count(roll, next)} · ${settings(n)}" else settings(n)
+
+    /** Film and camera: kept off the lock screen. */
+    fun details(roll: RollInfo): String = "${roll.film} · ${roll.camera}"
+
+    fun count(roll: RollInfo, next: String): String = "$next/${roll.size}"
+
+    private fun num(v: Double): String = if (v == Math.rint(v)) v.toLong().toString() else v.toString()
+}

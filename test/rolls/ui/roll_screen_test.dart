@@ -5,7 +5,9 @@ import 'package:grain/gear/gear_controller.dart';
 import 'package:grain/rolls/model.dart';
 import 'package:grain/rolls/roll_controller.dart';
 import 'package:grain/rolls/ui/roll_screen.dart';
+import 'package:grain/settings/settings.dart';
 import 'package:grain/ui/haptics.dart';
+import 'package:grain/ui/permissions.dart';
 import 'package:grain/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,6 +78,8 @@ void main() {
   Future<void> pumpScreen(
     WidgetTester t, {
     void Function({String? rollId})? onOpenMap,
+    Settings? settings,
+    Future<PermissionOutcome> Function()? requestNotifications,
   }) async {
     t.view.physicalSize = const Size(1080, 2400);
     t.view.devicePixelRatio = 2.75;
@@ -90,6 +94,8 @@ void main() {
           rollId: roll.id,
           onExport: (_) {},
           onOpenMap: onOpenMap,
+          settings: settings,
+          requestNotifications: requestNotifications,
         ),
       ),
     );
@@ -114,6 +120,65 @@ void main() {
   List<String> labels(WidgetTester t) => [
     for (final f in rolls.activeFrames) f.label,
   ];
+
+  group('Shooting', () {
+    testWidgets('the switch shows only on the active roll', (t) async {
+      final s = Settings.inMemory();
+      await start(t);
+      await pumpScreen(t, settings: s);
+      expect(find.text('Shooting'), findsOneWidget);
+      expect(find.text('Notification with Log and Undo'), findsOneWidget);
+      await t.runAsync(() => rolls.finishRoll(roll.id));
+      await settle(t);
+      expect(find.text('Shooting'), findsNothing);
+    });
+
+    testWidgets('no settings, no switch', (t) async {
+      await start(t);
+      await pumpScreen(t);
+      expect(find.text('Shooting'), findsNothing);
+    });
+
+    testWidgets('turning it on asks, then sets the shooting roll', (t) async {
+      final s = Settings.inMemory();
+      var asked = 0;
+      await start(t);
+      await pumpScreen(
+        t,
+        settings: s,
+        requestNotifications: () async {
+          asked++;
+          return PermissionOutcome.granted;
+        },
+      );
+      await t.tap(find.text('Shooting'));
+      await settle(t);
+      expect(asked, 1);
+      expect(s.shootingRollId, roll.id);
+      await t.tap(find.text('Shooting'));
+      await settle(t);
+      expect(s.shootingRollId, isNull);
+      expect(asked, 1);
+    });
+
+    testWidgets('refused permission leaves it off and says why', (t) async {
+      final s = Settings.inMemory();
+      await start(t);
+      await pumpScreen(
+        t,
+        settings: s,
+        requestNotifications: () async => PermissionOutcome.denied,
+      );
+      await t.tap(find.text('Shooting'));
+      await settle(t);
+      await t.pump();
+      expect(s.shootingRollId, isNull);
+      expect(
+        find.text('Grain needs the notification permission for this.'),
+        findsOneWidget,
+      );
+    });
+  });
 
   testWidgets('the map action opens the map of this roll', (t) async {
     await start(t);

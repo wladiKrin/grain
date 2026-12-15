@@ -14,13 +14,29 @@ class QuickLogStore(context: Context) {
     private val queueFile = File(dir, "queue.jsonl")
     private val overrideFile = File(dir, "override.json")
     private val lastFile = File(dir, "last.txt")
+    private val shootingOffFile = File(dir, "shooting-off")
 
     /** The last quick-logged frame: its id, label and when it was logged. */
     data class Last(val id: String, val label: String, val atMs: Long)
 
     fun mirror(): Mirror? = synchronized(LOCK) { read(mirrorFile)?.let(QuickLogJson::mirror) }
 
-    fun writeMirror(json: String) = synchronized(LOCK) { write(mirrorFile, json) }
+    /** Stores the app's mirror; one that says Shooting is off ends a pending Stop. */
+    fun writeMirror(json: String) = synchronized(LOCK) {
+        write(mirrorFile, json)
+        if (QuickLogJson.mirror(json)?.shooting == false) shootingOffFile.delete()
+    }
+
+    /** Stop was pressed in the notification and the app has not turned Shooting off yet. */
+    fun shootingOff(): Boolean = synchronized(LOCK) { shootingOffFile.exists() }
+
+    fun setShootingOff() = synchronized(LOCK) {
+        dir.mkdirs()
+        shootingOffFile.writeText("")
+    }
+
+    /** Whether Stop was pressed since the last call (the app turns Shooting off). */
+    fun takeShootingOff(): Boolean = synchronized(LOCK) { shootingOffFile.exists() }
 
     fun ops(): List<Op> = synchronized(LOCK) { lines().mapNotNull(QuickLogJson::op) }
 

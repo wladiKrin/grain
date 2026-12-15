@@ -25,6 +25,16 @@ class QuickLogChannel {
     }
   }
 
+  /// Whether Shooting was stopped from the notification since the last
+  /// call; the native flag is cleared.
+  Future<bool> takeShootingOff() async {
+    try {
+      return await _channel.invokeMethod<bool>('takeShootingOff') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   /// The queued lines, oldest first; the native queue is empty afterwards.
   Future<List<String>> takeQueue() async {
     try {
