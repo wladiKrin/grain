@@ -10,6 +10,11 @@
     <!-- The roll notification while Shooting is on (quick log); asked for
          when the switch is turned on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Settings > Location > "Location for lock-screen logs" (off by
+         default): one fix for a frame logged from the lock screen, in a
+         short foreground service. Never background location. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <!-- MapLibre's own manifest asks for these; Grain does not need them.
          MapLibre is told whether it may go online (MapNetPlugin.kt) instead
          of asking Android for the network state. -->
@@ -60,6 +65,10 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <service
+            android:name=".quicklog.LockFixService"
+            android:exported="false"
+            android:foregroundServiceType="location"/>
         <service
             android:name=".quicklog.LogTileService"
             android:exported="true"

@@ -27,6 +27,9 @@ void main() {
       'android.permission.INTERNET',
       // The Shooting notification (quick log), asked for when turned on.
       'android.permission.POST_NOTIFICATIONS',
+      // Settings > Location > Location for lock-screen logs (off by default).
+      'android.permission.FOREGROUND_SERVICE',
+      'android.permission.FOREGROUND_SERVICE_LOCATION',
     ]);
     // MapLibre's manifest asks for these; Grain takes them out (MapLibre is
     // told the network state instead, MapNetPlugin.kt).

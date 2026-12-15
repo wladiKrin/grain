@@ -104,7 +104,7 @@ object QuickLogger {
         val fetcher = LocationFetcher(app)
         if (!fetcher.granted()) return
         if (viaService) {
-            LockScreenLocation.start(app, id)
+            LockFixService.start(app, id)
             return
         }
         fetcher.fetch(FIX_TIMEOUT_MS) { fix ->
@@ -125,9 +125,4 @@ object QuickLogger {
     private val main = Handler(Looper.getMainLooper())
 
     const val FIX_TIMEOUT_MS = 10_000L
-}
-
-/** The lock-screen location service (Settings > Location); added with the service itself. */
-object LockScreenLocation {
-    fun start(context: Context, id: String) {}
 }

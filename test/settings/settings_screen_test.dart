@@ -198,6 +198,28 @@ void main() {
     expect(find.text('Map: Offline'), findsOneWidget);
   });
 
+  testWidgets('lock-screen location shows with Save location and toggles', (
+    tester,
+  ) async {
+    final s = Settings.inMemory();
+    await tester.pumpWidget(_app(s, FakeLocation()));
+    await _reveal(tester, find.text('Save location'));
+    expect(find.text('Location for lock-screen logs'), findsNothing);
+    await s.setLocation(true);
+    await tester.pump();
+    await _reveal(tester, find.text('Location for lock-screen logs'));
+    expect(
+      find.text(
+        'Shows a short "Getting location" notification when you log from '
+        'the lock screen.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Location for lock-screen logs'));
+    await tester.pump();
+    expect(s.lockScreenLocation, isTrue);
+  });
+
   testWidgets('turning location off does not ask', (tester) async {
     final s = Settings.inMemory();
     await s.setLocation(true);
