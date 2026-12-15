@@ -143,8 +143,12 @@ offline map). When the user picks one, tiles come from free services:
 OpenFreeMap (tiles.openfreemap.org), OpenStreetMap (tile.openstreetmap.org)
 and OpenTopoMap (opentopomap.org). Permissions: `CAMERA` (metering),
 `ACCESS_FINE_LOCATION`/`ACCESS_COARSE_LOCATION` (optional location per
-frame), `INTERNET` (optional online map), plus AndroidX's own
-`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. MapLibre's
+frame), `INTERNET` (optional online map), `POST_NOTIFICATIONS` (the optional
+Shooting notification for quick logging, asked for when turned on),
+`FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION` (an optional, off by
+default setting that gets the location of a frame logged from the lock
+screen in a short foreground service; no background location), plus
+AndroidX's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. MapLibre's
 `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` are removed in the manifest.
 
 ---------------------

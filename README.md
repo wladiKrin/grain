@@ -72,6 +72,19 @@ manager to install apps when asked).
 - Edit, insert and delete frames; export a roll as CSV, JSON (EXIF-ready) and a
   zip of its snapshots; back up and restore everything.
 
+### Quick log
+For cameras that meter for themselves: log the next frame (time, place and
+settings) in one tap, without opening the meter.
+- **Roll notification:** turn on Shooting on the roll for a quiet notification
+  with **Log** and **Undo**, also on the lock screen (which shows the frame
+  count and settings, never the film or a place).
+- **Home-screen widgets:** a small one with Log, and a larger one that also
+  cycles your favourite lenses and steps aperture and shutter in your camera's
+  own steps.
+- **Quick Settings tile** and a **Log frame** shortcut on the app icon.
+- Frames logged this way have no snapshot; frames that got no location (the
+  lock screen may refuse one) are marked so you can place them later.
+
 ### Map
 - See where you logged frames and readings, drawn smoothly by MapLibre Native.
 - **Offline by default:** built-in Natural Earth outlines and place names, no
@@ -90,6 +103,10 @@ manager to install apps when asked).
   (Streets, Minimal), tile.openstreetmap.org (Standard, Muted) or
   opentopomap.org (Topographic), and nothing else. No Mapbox SDK, no API key,
   no telemetry.
+- Notifications only while you turn Shooting on (the notification permission
+  is asked for then). "Location for lock-screen logs" (off by default) gets a
+  frame's location in a short foreground service with its own notification;
+  Grain never asks for background location.
 
 ## Build and run from source
 
