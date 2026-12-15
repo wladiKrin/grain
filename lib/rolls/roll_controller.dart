@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../backup/merge.dart';
 import '../gear/model.dart';
+import '../quicklog/queue.dart';
 import '../settings/settings.dart';
 import 'ids.dart' as ids;
 import 'location.dart';
@@ -493,6 +494,55 @@ class RollController extends ChangeNotifier {
     );
     await persisted;
     return frame;
+  }
+
+  // ---- quick log ---------------------------------------------------------
+
+  /// Applies the native quick-log queue in order. An add is appended to its
+  /// roll (active or finished) with the number that roll has next now, so
+  /// edits made since the native side counted never give a wrong number;
+  /// an add already applied is skipped. A fix attaches to its frame wherever
+  /// it is; a remove deletes its frame only while it is its roll's last.
+  /// Returns how many adds were dropped because their roll no longer exists.
+  Future<int> applyQuickLog(List<QuickLogOp> ops) async {
+    var dropped = 0;
+    for (final op in ops) {
+      switch (op) {
+        case QuickAdd():
+          final roll = _rolls.where((r) => r.id == op.rollId).firstOrNull;
+          if (roll == null) {
+            dropped++;
+            continue;
+          }
+          await _withFrames(roll.id, () {
+            final list = _frames[roll.id]!;
+            if (list.any((f) => f.id == op.id)) return Future.value();
+            final frame = Frame(
+              id: op.id,
+              rollId: roll.id,
+              position: list.length,
+              number: numbering.nextNumber(roll, list),
+              bodyId: roll.bodyId,
+              bodyMake: roll.bodyMake,
+              bodyModel: roll.bodyModel,
+              exposure: op.settings.toExposure(op.iso),
+              takenAt: op.takenAt,
+              utcOffsetMinutes: op.utcOffsetMinutes,
+              updatedAt: _now(),
+            );
+            list.add(frame);
+            notifyListeners();
+            return _enqueue(() => _repo.saveFrames([frame]));
+          });
+        case QuickFix():
+          _setFrameField(op.id, location: op.fix);
+        case QuickRemove():
+          final f = _findFrame(op.id);
+          if (f == null || _frames[f.rollId]!.last.id != op.id) continue;
+          await deleteFrame(f.rollId, op.id);
+      }
+    }
+    return dropped;
   }
 
   Future<SavedReading> saveReading(
