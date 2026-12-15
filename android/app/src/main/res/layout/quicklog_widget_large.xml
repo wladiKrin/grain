@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick log, large: roll, lens, aperture and shutter steppers, Log, status and Undo. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ql_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/ql_bg"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/ql_no_roll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="@string/ql_no_roll"
+        android:textColor="@color/ql_secondary"
+        android:textSize="15sp"
+        android:visibility="gone"/>
+
+    <LinearLayout
+        android:id="@+id/ql_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/ql_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/ql_roll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="Roll 3 · Velvia 50"
+                    android:textColor="@color/ql_ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/ql_camera"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="Pentax 67"
+                    android:textColor="@color/ql_secondary"
+                    android:textSize="13sp"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/ql_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="next 7/10"
+                android:textColor="@color/ql_ink"
+                android:textSize="15sp"/>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/ql_lens"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/ql_chip"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="SMC 105mm f/2.4  ↻"
+            android:textColor="@color/ql_ink"
+            android:textSize="14sp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/ql_stepper"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/ql_a_down"
+                    android:layout_width="44dp"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Open up aperture"
+                    android:gravity="center"
+                    android:text="‹"
+                    android:textColor="@color/ql_ink"
+                    android:textSize="22sp"/>
+
+                <TextView
+                    android:id="@+id/ql_aperture"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="f/8"
+                    android:textColor="@color/ql_ink"
+                    android:textSize="18sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/ql_a_up"
+                    android:layout_width="44dp"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Stop down aperture"
+                    android:gravity="center"
+                    android:text="›"
+                    android:textColor="@color/ql_ink"
+                    android:textSize="22sp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/ql_stepper"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/ql_s_down"
+                    android:layout_width="44dp"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Longer shutter time"
+                    android:gravity="center"
+                    android:text="‹"
+                    android:textColor="@color/ql_ink"
+                    android:textSize="22sp"/>
+
+                <TextView
+                    android:id="@+id/ql_shutter"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="1/125"
+                    android:textColor="@color/ql_ink"
+                    android:textSize="18sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/ql_s_up"
+                    android:layout_width="44dp"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Shorter shutter time"
+                    android:gravity="center"
+                    android:text="›"
+                    android:textColor="@color/ql_ink"
+                    android:textSize="22sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/ql_log"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/ql_button"
+            android:gravity="center"
+            android:text="Log frame 7"
+            android:textColor="@color/ql_on_accent"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/ql_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Same as the last frame"
+                android:textColor="@color/ql_secondary"
+                android:textSize="13sp"/>
+
+            <TextView
+                android:id="@+id/ql_undo"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="4dp"
+                android:text="Undo"
+                android:textColor="@color/ql_accent"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

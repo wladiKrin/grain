@@ -7,5 +7,6 @@ object Surfaces {
     fun refresh(context: Context) {
         val app = context.applicationContext
         ShootingNotification.update(app)
+        LogWidgets.refresh(app)
     }
 }

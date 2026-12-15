@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ql_widget_small">Grain: log frame</string>
+    <string name="ql_widget_large">Grain: log frame with settings</string>
+    <string name="ql_widget_small_description">Log the next frame of the loaded roll with the last settings</string>
+    <string name="ql_widget_large_description">Log the next frame of the loaded roll; change lens, aperture and shutter first</string>
+    <string name="ql_no_roll">No roll loaded</string>
+    <string name="ql_tile">Log frame</string>
+    <string name="ql_shortcut_log">Log frame</string>
+    <string name="ql_shortcut_meter">Open meter</string>
+</resources>

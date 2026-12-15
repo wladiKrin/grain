@@ -24,5 +24,20 @@ object QuickLogText {
 
     fun count(roll: RollInfo, next: String): String = "$next/${roll.size}"
 
+    fun rollTitle(roll: RollInfo): String = "Roll ${roll.number} · ${roll.film}"
+
+    fun nextCount(roll: RollInfo, next: String): String = "next ${count(roll, next)}"
+
+    fun compactTitle(roll: RollInfo, next: String): String = "Roll ${roll.number} · next $next"
+
+    fun logButton(next: String): String = "Log frame $next"
+
+    /** The widget's line under Log: the last quick log, or where the settings come from. */
+    fun status(roll: RollInfo, last: Pair<QuickLogStore.Last, String>?): String = when {
+        last != null -> "Frame ${last.first.label} logged ${last.second}"
+        roll.lastFrameId != null -> "Same as the last frame"
+        else -> "First frame of the roll"
+    }
+
     private fun num(v: Double): String = if (v == Math.rint(v)) v.toLong().toString() else v.toString()
 }
