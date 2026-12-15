@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import '../gear/gear_controller.dart';
 import '../rolls/roll_controller.dart';
 import '../settings/settings.dart';
@@ -33,15 +35,25 @@ class QuickLogSync {
   bool _started = false;
 
   /// Applies the queued quick logs (and a Stop from the notification), one
-  /// drain after another.
+  /// drain after another. Lines are dropped from the native queue only after
+  /// their frames are saved, so a failure loses nothing: the next drain
+  /// applies them again (adds are skipped by id). A failure never stops
+  /// later drains.
   Future<void> drain() => _draining = _draining.then((_) async {
-    if (await _channel.takeShootingOff()) {
-      await _settings.setShootingRollId(null);
+    try {
+      if (await _channel.takeShootingOff()) {
+        await _settings.setShootingRollId(null);
+      }
+      final lines = await _channel.readQueue();
+      if (lines.isEmpty) return;
+      final dropped = await _rolls.applyQuickLog(parseQueue(lines));
+      await _channel.ackQueue(lines.length);
+      if (dropped > 0) onDropped?.call(dropped);
+    } on Object catch (e, s) {
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: e, stack: s, library: 'quick log'),
+      );
     }
-    final lines = await _channel.takeQueue();
-    if (lines.isEmpty) return;
-    final dropped = await _rolls.applyQuickLog(parseQueue(lines));
-    if (dropped > 0) onDropped?.call(dropped);
   });
 
   void start() {

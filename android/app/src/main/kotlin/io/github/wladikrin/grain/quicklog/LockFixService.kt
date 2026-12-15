@@ -24,14 +24,21 @@ class LockFixService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val id = intent?.getStringExtra(EXTRA_ID)
-        startForeground(ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        try {
+            startForeground(ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        } catch (_: Exception) {
+            // Android refused a location service now (e.g. no while-in-use access from the lock
+            // screen): the frame stays without a place.
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (id == null) {
             stopIfDone()
             return START_NOT_STICKY
         }
         pending++
         val f = fetcher ?: LocationFetcher(applicationContext).also { fetcher = it }
-        f.fetch(QuickLogger.FIX_TIMEOUT_MS) { fix ->
+        f.fetch(QuickLogger.FIX_TIMEOUT_MS, allowStale = false) { fix ->
             if (fix != null) QuickLogger.fixArrived(applicationContext, id, fix.lat, fix.lon, fix.accuracy)
             pending--
             stopIfDone()

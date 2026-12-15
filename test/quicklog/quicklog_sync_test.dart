@@ -31,12 +31,19 @@ class FakeQuickLogChannel implements QuickLogChannel {
     return v;
   }
 
+  int failReads = 0;
+
   @override
-  Future<List<String>> takeQueue() async {
-    final l = [...queue];
-    queue.clear();
-    return l;
+  Future<List<String>> readQueue() async {
+    if (failReads > 0) {
+      failReads--;
+      throw StateError('channel down');
+    }
+    return [...queue];
   }
+
+  @override
+  Future<void> ackQueue(int count) async => queue.removeRange(0, count);
 }
 
 String addLine(String id, String rollId) => jsonEncode({
@@ -156,6 +163,18 @@ void main() {
       expect(channel.mirrors.last['shooting'], isFalse);
     },
   );
+
+  test('a failed drain keeps the lines and later drains still work', () async {
+    final r = await start();
+    channel.queue.add(addLine('q1', r.id));
+    channel.failReads = 1;
+    await sync.drain();
+    expect(rolls.activeFrames, isEmpty);
+    expect(channel.queue, hasLength(1));
+    await sync.drain();
+    expect(rolls.activeFrames.single.id, 'q1');
+    expect(channel.queue, isEmpty);
+  });
 
   test('dropped adds are reported', () async {
     final r = await start();

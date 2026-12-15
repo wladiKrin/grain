@@ -8,8 +8,9 @@ import java.io.File
  * JSON op per line), the widget's override and the last quick-logged frame. Every access holds
  * one lock, so the receiver, the widgets, the tile and the channel never interleave.
  */
-class QuickLogStore(context: Context) {
-    private val dir = File(context.applicationContext.filesDir, "quicklog")
+class QuickLogStore(private val dir: File) {
+    constructor(context: Context) : this(File(context.applicationContext.filesDir, "quicklog"))
+
     private val mirrorFile = File(dir, "mirror.json")
     private val queueFile = File(dir, "queue.jsonl")
     private val overrideFile = File(dir, "override.json")
@@ -35,8 +36,8 @@ class QuickLogStore(context: Context) {
         shootingOffFile.writeText("")
     }
 
-    /** Whether Stop was pressed since the last call (the app turns Shooting off). */
-    fun takeShootingOff(): Boolean = synchronized(LOCK) { shootingOffFile.exists() }
+    /** Whether Stop was pressed since the last call (the app turns Shooting off); clears it. */
+    fun takeShootingOff(): Boolean = synchronized(LOCK) { shootingOffFile.delete() }
 
     fun ops(): List<Op> = synchronized(LOCK) { lines().mapNotNull(QuickLogJson::op) }
 
@@ -45,11 +46,13 @@ class QuickLogStore(context: Context) {
         queueFile.appendText(QuickLogJson.line(op) + "\n")
     }
 
-    /** The queued lines, oldest first; the queue is empty afterwards. */
-    fun takeQueue(): List<String> = synchronized(LOCK) {
-        val l = lines()
-        queueFile.delete()
-        l
+    /** The queued lines, oldest first; they stay until [ackQueue]. */
+    fun readQueue(): List<String> = synchronized(LOCK) { lines() }
+
+    /** Drops the first [count] lines: the ones the app has applied and saved. */
+    fun ackQueue(count: Int) = synchronized(LOCK) {
+        val rest = lines().drop(count)
+        if (rest.isEmpty()) queueFile.delete() else write(queueFile, rest.joinToString("\n", postfix = "\n"))
     }
 
     fun override(): Override? = synchronized(LOCK) { read(overrideFile)?.let(QuickLogJson::override) }

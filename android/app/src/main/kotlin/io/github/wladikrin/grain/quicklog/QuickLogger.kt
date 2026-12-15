@@ -61,7 +61,7 @@ object QuickLogger {
         store.setLast(QuickLogStore.Last(add.id, label, now))
         store.setOverride(null)
         changed(context)
-        if (m.saveLocation) locate(context, add.id, locked && m.lockScreenLocation)
+        locate(context, add.id, m, locked)
         return label
     }
 
@@ -99,16 +99,16 @@ object QuickLogger {
         notifyApp()
     }
 
-    private fun locate(context: Context, id: String, viaService: Boolean) {
+    /** A recent or fresh fix only: a 30-minute-old one could put the frame far off. */
+    private fun locate(context: Context, id: String, m: Mirror, locked: Boolean) {
         val app = context.applicationContext
         val fetcher = LocationFetcher(app)
-        if (!fetcher.granted()) return
-        if (viaService) {
-            LockFixService.start(app, id)
-            return
-        }
-        fetcher.fetch(FIX_TIMEOUT_MS) { fix ->
-            if (fix != null) fixArrived(app, id, fix.lat, fix.lon, fix.accuracy)
+        when (QuickLogCore.locate(m.saveLocation, fetcher.granted(), locked, m.lockScreenLocation)) {
+            Locate.NONE -> {}
+            Locate.SERVICE -> LockFixService.start(app, id)
+            Locate.DIRECT -> fetcher.fetch(FIX_TIMEOUT_MS, allowStale = false) { fix ->
+                if (fix != null) fixArrived(app, id, fix.lat, fix.lon, fix.accuracy)
+            }
         }
     }
 

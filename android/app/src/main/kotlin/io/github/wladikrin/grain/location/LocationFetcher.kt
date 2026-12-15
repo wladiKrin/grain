@@ -32,10 +32,10 @@ class LocationFetcher(private val context: Context) {
         context.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
     /**
-     * A recent known fix at once, else a fresh one within [timeoutMs], else a stale known one,
-     * else null. [done] runs exactly once.
+     * A recent known fix at once, else a fresh one within [timeoutMs], else (with [allowStale]) a
+     * known one up to 30 minutes old, else null. [done] runs exactly once.
      */
-    fun fetch(timeoutMs: Long, done: (Fix?) -> Unit) {
+    fun fetch(timeoutMs: Long, allowStale: Boolean = true, done: (Fix?) -> Unit) {
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
         if (lm == null) {
             done(null)
@@ -52,7 +52,11 @@ class LocationFetcher(private val context: Context) {
         val answer = { fresh: Location? ->
             done(
                 fresh?.toFix()
-                    ?: LocationPick.freshest(known.map { it.toFix() }, System.currentTimeMillis(), STALE_MS),
+                    ?: if (allowStale) {
+                        LocationPick.freshest(known.map { it.toFix() }, System.currentTimeMillis(), STALE_MS)
+                    } else {
+                        null
+                    },
             )
         }
         val deadline = SystemClock.elapsedRealtime() + timeoutMs

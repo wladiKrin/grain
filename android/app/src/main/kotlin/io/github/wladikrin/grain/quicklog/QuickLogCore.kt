@@ -56,6 +56,9 @@ data class Fix(override val id: String, val lat: Double, val lon: Double, val ac
 
 data class Remove(override val id: String) : Op
 
+/** How a quick log gets its location. */
+enum class Locate { NONE, DIRECT, SERVICE }
+
 /** Widget stepper changes, valid while the roll's last frame is still [afterFrameId]. */
 data class Override(val rollId: String, val afterFrameId: String?, val next: Next)
 
@@ -72,14 +75,32 @@ object QuickLogCore {
         return pendingAdds(ops).filter { it.rollId == roll.id }
     }
 
+    /** Whether [ops] undo the roll's last frame that the app already has. */
+    private fun undidStored(m: Mirror, ops: List<Op>): Boolean {
+        val last = m.roll?.lastFrameId ?: return false
+        return ops.any { it is Remove && it.id == last } && ops.none { it is Add && it.id == last }
+    }
+
     /** For display: the app numbers frames when it applies the queue. */
     fun nextNumber(m: Mirror, ops: List<Op>): Int? {
         val roll = m.roll ?: return null
-        return roll.nextNumber + addsOf(m, ops).size
+        return roll.nextNumber + addsOf(m, ops).size - if (undidStored(m, ops)) 1 else 0
     }
 
+    /** Null when the last stored frame was undone (the one before it is unknown here). */
     fun lastFrameId(m: Mirror, ops: List<Op>): String? =
-        addsOf(m, ops).lastOrNull()?.id ?: m.roll?.lastFrameId
+        addsOf(m, ops).lastOrNull()?.id ?: m.roll?.lastFrameId?.takeUnless { undidStored(m, ops) }
+
+    /**
+     * Location only with Save location on and a permission; from the lock screen only through the
+     * service, and only with "Location for lock-screen logs" on.
+     */
+    fun locate(saveLocation: Boolean, granted: Boolean, locked: Boolean, lockScreenLocation: Boolean): Locate = when {
+        !saveLocation || !granted -> Locate.NONE
+        !locked -> Locate.DIRECT
+        lockScreenLocation -> Locate.SERVICE
+        else -> Locate.NONE
+    }
 
     fun effectiveNext(m: Mirror, ops: List<Op>, o: Override?): Next {
         val roll = m.roll

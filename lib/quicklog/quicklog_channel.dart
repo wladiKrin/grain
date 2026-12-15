@@ -35,12 +35,21 @@ class QuickLogChannel {
     }
   }
 
-  /// The queued lines, oldest first; the native queue is empty afterwards.
-  Future<List<String>> takeQueue() async {
+  /// The queued lines, oldest first; they stay queued until [ackQueue].
+  Future<List<String>> readQueue() async {
     try {
-      return await _channel.invokeListMethod<String>('takeQueue') ?? const [];
+      return await _channel.invokeListMethod<String>('readQueue') ?? const [];
     } on MissingPluginException {
       return const [];
+    }
+  }
+
+  /// Drops the first [count] queued lines, once they are applied and saved.
+  Future<void> ackQueue(int count) async {
+    try {
+      await _channel.invokeMethod<void>('ackQueue', {'count': count});
+    } on MissingPluginException {
+      // Tests and platforms without the native side.
     }
   }
 }

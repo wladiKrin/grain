@@ -116,4 +116,19 @@ class QuickLogCoreTest {
         assertEquals("0", QuickLogCore.frameLabel(0))
         assertEquals("12", QuickLogCore.frameLabel(12))
     }
+
+    @Test fun undoOfADrainedFrameCountsBack() {
+        // f6 is already in the app's database; Undo queues its Remove.
+        val ops = listOf<Op>(Remove("f6"))
+        assertEquals(6, QuickLogCore.nextNumber(mirror, ops))
+        assertFalse(QuickLogCore.canUndo(mirror, ops, "f6"))
+    }
+
+    @Test fun locationOnlyWhenAllowed() {
+        assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = false, granted = true, locked = false, lockScreenLocation = true))
+        assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = true, granted = false, locked = false, lockScreenLocation = true))
+        assertEquals(Locate.DIRECT, QuickLogCore.locate(saveLocation = true, granted = true, locked = false, lockScreenLocation = false))
+        assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = true, granted = true, locked = true, lockScreenLocation = false))
+        assertEquals(Locate.SERVICE, QuickLogCore.locate(saveLocation = true, granted = true, locked = true, lockScreenLocation = true))
+    }
 }
