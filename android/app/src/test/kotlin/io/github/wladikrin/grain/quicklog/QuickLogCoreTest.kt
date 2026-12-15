@@ -124,6 +124,20 @@ class QuickLogCoreTest {
         assertFalse(QuickLogCore.canUndo(mirror, ops, "f6"))
     }
 
+    @Test fun anAddTheAppAlreadySavedIsNotCountedTwice() {
+        // The app saved f7 and wrote the mirror (next 8, last f7) before acking the queue.
+        val ahead = mirror.copy(roll = roll.copy(nextNumber = 8, lastFrameId = "f7"))
+        val ops = listOf<Op>(add("f7"))
+        assertEquals(8, QuickLogCore.nextNumber(ahead, ops))
+        assertEquals(9, QuickLogCore.nextNumber(ahead, ops + add("f8")))
+        assertEquals("f7", QuickLogCore.lastFrameId(ahead, ops))
+    }
+
+    @Test fun undoOfAnAddTheAppAlreadySavedCountsBack() {
+        val ahead = mirror.copy(roll = roll.copy(nextNumber = 8, lastFrameId = "f7"))
+        assertEquals(7, QuickLogCore.nextNumber(ahead, listOf(add("f7"), Remove("f7"))))
+    }
+
     @Test fun locationOnlyWhenAllowed() {
         assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = false, granted = true, visible = true))
         assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = true, granted = false, visible = false))

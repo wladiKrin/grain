@@ -69,15 +69,22 @@ object QuickLogCore {
         return ops.filterIsInstance<Add>().filter { it.id !in removed }
     }
 
+    /**
+     * The roll's adds the app has not saved yet. The app writes the mirror before it acks the
+     * queue, so adds up to the mirror's last frame may still be queued: they are already counted.
+     */
     private fun addsOf(m: Mirror, ops: List<Op>): List<Add> {
         val roll = m.roll ?: return emptyList()
-        return pendingAdds(ops).filter { it.rollId == roll.id }
+        val adds = ops.filterIsInstance<Add>()
+        val saved = adds.indexOfFirst { it.id == roll.lastFrameId }
+        val unsaved = adds.drop(saved + 1).map { it.id }.toSet()
+        return pendingAdds(ops).filter { it.rollId == roll.id && it.id in unsaved }
     }
 
     /** Whether [ops] undo the roll's last frame that the app already has. */
     private fun undidStored(m: Mirror, ops: List<Op>): Boolean {
         val last = m.roll?.lastFrameId ?: return false
-        return ops.any { it is Remove && it.id == last } && ops.none { it is Add && it.id == last }
+        return ops.any { it is Remove && it.id == last }
     }
 
     /** For display: the app numbers frames when it applies the queue. */
