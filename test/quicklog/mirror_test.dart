@@ -26,7 +26,6 @@ void main() {
     favouriteLenses: favourites,
     saveLocation: true,
     shooting: false,
-    lockScreenLocation: false,
     lensById: (id) => {
       for (final l in [f50, f135, zoom]) l.id: l,
     }[id],
@@ -59,7 +58,6 @@ void main() {
       favouriteLenses: [f50],
       saveLocation: false,
       shooting: true,
-      lockScreenLocation: true,
     );
     expect(m['v'], 1);
     expect(m['roll'], isNull);
@@ -68,7 +66,7 @@ void main() {
     expect(m['next'], const NextSettings().toJson());
     expect(m['saveLocation'], false);
     expect(m['shooting'], true);
-    expect(m['lockScreenLocation'], true);
+    expect(m.containsKey('lockScreenLocation'), isFalse);
   });
 
   test('next number and last frame id follow the frames', () {

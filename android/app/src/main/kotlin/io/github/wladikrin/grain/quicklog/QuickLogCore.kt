@@ -34,7 +34,6 @@ data class Mirror(
     val roll: RollInfo?,
     val saveLocation: Boolean,
     val shooting: Boolean,
-    val lockScreenLocation: Boolean,
     val next: Next,
     val shutters: List<Step>,
     val lenses: List<LensScale>,
@@ -92,14 +91,14 @@ object QuickLogCore {
         addsOf(m, ops).lastOrNull()?.id ?: m.roll?.lastFrameId?.takeUnless { undidStored(m, ops) }
 
     /**
-     * Location only with Save location on and a permission; from the lock screen only through the
-     * service, and only with "Location for lock-screen logs" on.
+     * Location only with Save location on and a permission. Outside a visible Grain screen
+     * (notification, widget, tile) Android refuses "while using the app" location, so it goes
+     * through [FixService], a foreground service the tap starts.
      */
-    fun locate(saveLocation: Boolean, granted: Boolean, locked: Boolean, lockScreenLocation: Boolean): Locate = when {
+    fun locate(saveLocation: Boolean, granted: Boolean, visible: Boolean): Locate = when {
         !saveLocation || !granted -> Locate.NONE
-        !locked -> Locate.DIRECT
-        lockScreenLocation -> Locate.SERVICE
-        else -> Locate.NONE
+        visible -> Locate.DIRECT
+        else -> Locate.SERVICE
     }
 
     fun effectiveNext(m: Mirror, ops: List<Op>, o: Override?): Next {

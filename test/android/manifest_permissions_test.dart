@@ -27,7 +27,8 @@ void main() {
       'android.permission.INTERNET',
       // The Shooting notification (quick log), asked for when turned on.
       'android.permission.POST_NOTIFICATIONS',
-      // Settings > Location > Location for lock-screen logs (off by default).
+      // Quick log: a short location service started by a notification,
+      // widget or tile tap (with Save location on).
       'android.permission.FOREGROUND_SERVICE',
       'android.permission.FOREGROUND_SERVICE_LOCATION',
     ]);

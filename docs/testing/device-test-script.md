@@ -334,8 +334,8 @@ the app". "App closed" means swiped away from Recents.
 | 7b.11 | In the app log a frame with the meter, look at the widget | Undo is gone; the settings are the meter frame's | |
 | 7b.12 | Add the Quick Settings tile; tap it unlocked and on the lock screen | Each tap logs (subtitle "Frame X logged"); from the lock screen without unlocking | |
 | 7b.13 | Long-press the app icon: Log frame; then Open meter | A toast "Frame X logged" and no app screen; then the meter opens | |
-| 7b.14 | After 7b.4, 7b.10 and 7b.12, open the roll | Frames logged unlocked have a location; frames from the lock screen have one only if Android allowed it; frames without one show "No location" | |
-| 7b.15 | Settings > Location: turn on "Location for lock-screen logs"; lock; Log from the tile | A short "Getting location" notification; the frame has a location | |
+| 7b.14 | After 7b.4, 7b.10 and 7b.12, open the roll | Each Log from the notification, widget or tile showed a brief "Getting location" notification; the frames have a location (lock-screen ones only if Android allowed it); frames without one show "No location" | |
+| 7b.15 | App closed, phone unlocked: Log from the notification; then the same with Save location off | First: a brief "Getting location" notification and the frame has a location. Second: no such notification, no location, and no "No location" mark unless other frames have one | |
 | 7b.16 | Finish the roll in the app | The notification goes; the widgets and tile say "No roll loaded" and a tap opens the app | |
 | 7b.17 | Reboot with Shooting on; open the app | No notification after the reboot until the app is opened; then it is back | |
 

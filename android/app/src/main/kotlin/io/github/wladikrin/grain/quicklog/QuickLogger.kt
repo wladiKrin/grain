@@ -40,8 +40,8 @@ object QuickLogger {
         )
     }
 
-    /** Logs the next frame; returns its label, or null without a roll. [locked]: from the lock screen. */
-    fun log(context: Context, locked: Boolean): String? {
+    /** Logs the next frame; returns its label, or null without a roll. [visible]: from a Grain screen in view. */
+    fun log(context: Context, visible: Boolean): String? {
         val store = QuickLogStore(context)
         val m = store.mirror() ?: return null
         val roll = m.roll ?: return null
@@ -61,7 +61,7 @@ object QuickLogger {
         store.setLast(QuickLogStore.Last(add.id, label, now))
         store.setOverride(null)
         changed(context)
-        locate(context, add.id, m, locked)
+        locate(context, add.id, m, visible)
         return label
     }
 
@@ -100,12 +100,12 @@ object QuickLogger {
     }
 
     /** A recent or fresh fix only: a 30-minute-old one could put the frame far off. */
-    private fun locate(context: Context, id: String, m: Mirror, locked: Boolean) {
+    private fun locate(context: Context, id: String, m: Mirror, visible: Boolean) {
         val app = context.applicationContext
         val fetcher = LocationFetcher(app)
-        when (QuickLogCore.locate(m.saveLocation, fetcher.granted(), locked, m.lockScreenLocation)) {
+        when (QuickLogCore.locate(m.saveLocation, fetcher.granted(), visible)) {
             Locate.NONE -> {}
-            Locate.SERVICE -> LockFixService.start(app, id)
+            Locate.SERVICE -> FixService.start(app, id)
             Locate.DIRECT -> fetcher.fetch(FIX_TIMEOUT_MS, allowStale = false) { fix ->
                 if (fix != null) fixArrived(app, id, fix.lat, fix.lon, fix.accuracy)
             }

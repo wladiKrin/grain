@@ -93,7 +93,6 @@ class QuickLogSync {
           : _gear.favoriteLensesFor(body.mount),
       saveLocation: _settings.location,
       shooting: roll != null && shooting == roll.id,
-      lockScreenLocation: _settings.lockScreenLocation,
       lensById: _gear.lensById,
     );
     final json = jsonEncode(m);

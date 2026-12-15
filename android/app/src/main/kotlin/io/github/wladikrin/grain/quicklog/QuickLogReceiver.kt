@@ -1,6 +1,5 @@
 package io.github.wladikrin.grain.quicklog
 
-import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -10,7 +9,7 @@ import android.content.Intent
 class QuickLogReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            LOG -> QuickLogger.log(context, locked = locked(context))
+            LOG -> QuickLogger.log(context, visible = false)
             UNDO -> QuickLogger.undo(context)
             STEP -> QuickLogger.step(context, intent.getStringExtra(EXTRA_WHAT) ?: return, intent.getIntExtra(EXTRA_DIR, 1))
             STOP, DISMISSED -> {
@@ -29,9 +28,6 @@ class QuickLogReceiver : BroadcastReceiver() {
         const val DISMISSED = "io.github.wladikrin.grain.quicklog.DISMISSED"
         const val EXTRA_WHAT = "what"
         const val EXTRA_DIR = "dir"
-
-        fun locked(context: Context): Boolean =
-            context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
 
         /** A distinct request code per action and step, so the PendingIntents don't replace each other. */
         fun pending(context: Context, action: String, what: String? = null, dir: Int = 0): PendingIntent {

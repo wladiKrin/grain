@@ -12,11 +12,12 @@ import io.github.wladikrin.grain.R
 import io.github.wladikrin.grain.location.LocationFetcher
 
 /**
- * Settings > Location > "Location for lock-screen logs": one location fix for a frame logged from
- * the lock screen, as a short foreground service with a "Getting location" notification. Stops
- * when the fix arrives or times out.
+ * One location fix for a frame logged from the notification, a widget or the tile, as a short
+ * foreground service with a "Getting location" notification: started by the tap, it gets the
+ * "while using the app" location a background receiver is refused. Stops when the fix arrives or
+ * times out.
  */
-class LockFixService : Service() {
+class FixService : Service() {
     private var pending = 0
     private var fetcher: LocationFetcher? = null
 
@@ -27,8 +28,7 @@ class LockFixService : Service() {
         try {
             startForeground(ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         } catch (_: Exception) {
-            // Android refused a location service now (e.g. no while-in-use access from the lock
-            // screen): the frame stays without a place.
+            // Android refused a location service now: the frame stays without a place.
             stopSelf()
             return START_NOT_STICKY
         }
@@ -61,7 +61,7 @@ class LockFixService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(
             NotificationChannel(CHANNEL, "Getting location", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while a frame logged from the lock screen gets its location"
+                description = "Shown while a frame logged outside the app gets its location"
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)
@@ -86,7 +86,7 @@ class LockFixService : Service() {
         fun start(context: Context, id: String) {
             try {
                 context.startForegroundService(
-                    Intent(context, LockFixService::class.java).putExtra(EXTRA_ID, id),
+                    Intent(context, FixService::class.java).putExtra(EXTRA_ID, id),
                 )
             } catch (_: Exception) {
                 // ForegroundServiceStartNotAllowedException and friends: no location this time.

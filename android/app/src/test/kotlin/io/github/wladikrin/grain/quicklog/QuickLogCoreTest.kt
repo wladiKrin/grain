@@ -19,7 +19,7 @@ class QuickLogCoreTest {
     private val next = Next(8.0, "f/8", "1/125", 1 / 125.0, "l50", "Canon", "FD 50mm f/1.8", 50.0)
     private val blank = Next(null, null, null, null, null, null, null, null)
     private val roll = RollInfo("r", 3, "Velvia 50", "Pentax 67", 10, 7, 50, "f6")
-    private val mirror = Mirror(roll, true, true, false, next, shutters, listOf(f50, f135))
+    private val mirror = Mirror(roll, true, true, next, shutters, listOf(f50, f135))
 
     private fun add(id: String, rollId: String = "r", n: Next = next) = Add(id, rollId, 0L, 60, 50, n)
 
@@ -125,10 +125,14 @@ class QuickLogCoreTest {
     }
 
     @Test fun locationOnlyWhenAllowed() {
-        assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = false, granted = true, locked = false, lockScreenLocation = true))
-        assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = true, granted = false, locked = false, lockScreenLocation = true))
-        assertEquals(Locate.DIRECT, QuickLogCore.locate(saveLocation = true, granted = true, locked = false, lockScreenLocation = false))
-        assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = true, granted = true, locked = true, lockScreenLocation = false))
-        assertEquals(Locate.SERVICE, QuickLogCore.locate(saveLocation = true, granted = true, locked = true, lockScreenLocation = true))
+        assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = false, granted = true, visible = true))
+        assertEquals(Locate.NONE, QuickLogCore.locate(saveLocation = true, granted = false, visible = false))
+    }
+
+    @Test fun outsideTheAppLocationGoesThroughTheService() {
+        // A notification, widget or tile tap runs in the background, where "while using the app"
+        // location is refused; a foreground service started by the tap gets it.
+        assertEquals(Locate.SERVICE, QuickLogCore.locate(saveLocation = true, granted = true, visible = false))
+        assertEquals(Locate.DIRECT, QuickLogCore.locate(saveLocation = true, granted = true, visible = true))
     }
 }

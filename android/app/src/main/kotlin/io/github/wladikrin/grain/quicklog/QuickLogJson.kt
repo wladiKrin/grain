@@ -27,7 +27,6 @@ object QuickLogJson {
                 },
                 saveLocation = o.getBoolean("saveLocation"),
                 shooting = o.getBoolean("shooting"),
-                lockScreenLocation = o.getBoolean("lockScreenLocation"),
                 next = next.copy(apertureLabel = apertureLabel(next, lenses)),
                 shutters = steps(o.getJSONArray("shutters")) { Step(it.getString("label"), it.getDouble("seconds")) },
                 lenses = lenses,

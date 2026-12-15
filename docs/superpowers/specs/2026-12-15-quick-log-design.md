@@ -200,6 +200,16 @@ or tile) while the app is closed.
   frame and stops. The setting explains that it shows a brief "Getting
   location" notification.
 
+**Changed after the device test (15 Dec, Pixel 10, Android 17):** a
+notification tap with the phone unlocked and the app closed got no fix
+either: the receiver runs in the background, where "while using the app"
+location is refused. A foreground service started by the tap did get one.
+So the service is no longer an option: every quick log from the
+notification, a widget or the tile gets its location through it (with Save
+location on and a location permission), with the brief "Getting location"
+notification; the "Location for lock-screen logs" setting is gone. The app
+icon's Log frame shortcut fetches directly, as its own screen is in view.
+
 ## Spike first
 
 Before building the rest, test on the user's phone which taps (notification

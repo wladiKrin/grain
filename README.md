@@ -82,8 +82,10 @@ settings) in one tap, without opening the meter.
   cycles your favourite lenses and steps aperture and shutter in your camera's
   own steps.
 - **Quick Settings tile** and a **Log frame** shortcut on the app icon.
-- Frames logged this way have no snapshot; frames that got no location (the
-  lock screen may refuse one) are marked so you can place them later.
+- With Save location on, a frame logged this way gets its location in a short
+  foreground service the tap starts (a brief "Getting location"
+  notification). Frames logged this way have no snapshot; frames that got no
+  location are marked so you can place them later.
 
 ### Map
 - See where you logged frames and readings, drawn smoothly by MapLibre Native.
@@ -104,9 +106,9 @@ settings) in one tap, without opening the meter.
   opentopomap.org (Topographic), and nothing else. No Mapbox SDK, no API key,
   no telemetry.
 - Notifications only while you turn Shooting on (the notification permission
-  is asked for then). "Location for lock-screen logs" (off by default) gets a
-  frame's location in a short foreground service with its own notification;
-  Grain never asks for background location.
+  is asked for then). A quick log's location comes from a short foreground
+  service the tap starts, using the "while using the app" permission; Grain
+  never asks for background location.
 
 ## Build and run from source
 

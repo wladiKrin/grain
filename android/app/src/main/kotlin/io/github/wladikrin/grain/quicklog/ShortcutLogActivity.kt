@@ -11,7 +11,7 @@ import io.github.wladikrin.grain.R
 class ShortcutLogActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val label = QuickLogger.log(this, locked = false)
+        val label = QuickLogger.log(this, visible = true)
         if (label == null) {
             Toast.makeText(this, R.string.ql_no_roll, Toast.LENGTH_SHORT).show()
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

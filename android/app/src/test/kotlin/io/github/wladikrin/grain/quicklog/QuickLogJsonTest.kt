@@ -10,7 +10,7 @@ class QuickLogJsonTest {
         {"v":1,
          "roll":{"id":"r","number":3,"film":"Velvia 50","camera":"Pentax 67","size":10,
                  "nextNumber":7,"iso":50,"lastFrameId":"f6"},
-         "saveLocation":true,"shooting":false,"lockScreenLocation":true,
+         "saveLocation":true,"shooting":false,
          "next":{"aperture":8.0,"shutter":"1/125","exposureTime":0.008,"lensId":"l105",
                  "lensMake":"Pentax","lensName":"SMC 105mm f/2.4","focal":105.0},
          "shutters":[{"label":"1/60","seconds":0.016666666666666666},{"label":"1/125","seconds":0.008}],
@@ -23,7 +23,6 @@ class QuickLogJsonTest {
         assertEquals(RollInfo("r", 3, "Velvia 50", "Pentax 67", 10, 7, 50, "f6"), m.roll)
         assertEquals(true, m.saveLocation)
         assertEquals(false, m.shooting)
-        assertEquals(true, m.lockScreenLocation)
         assertEquals(Next(8.0, "f/8", "1/125", 0.008, "l105", "Pentax", "SMC 105mm f/2.4", 105.0), m.next)
         assertEquals(listOf(Step("1/60", 1 / 60.0), Step("1/125", 0.008)), m.shutters)
         assertEquals("l105", m.lenses.single().id)
@@ -32,7 +31,7 @@ class QuickLogJsonTest {
 
     @Test fun noRollAndNulls() {
         val m = QuickLogJson.mirror(
-            """{"v":1,"roll":null,"saveLocation":false,"shooting":false,"lockScreenLocation":false,
+            """{"v":1,"roll":null,"saveLocation":false,"shooting":false,
                "next":{"aperture":null,"shutter":null,"exposureTime":null,"lensId":null,"lensMake":null,
                "lensName":null,"focal":null},"shutters":[],"lenses":[]}""",
         )!!

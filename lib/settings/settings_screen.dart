@@ -190,17 +190,6 @@ class SettingsScreen extends StatelessWidget {
               value: settings.location,
               onChanged: (v) => _setLocation(context, v),
             ),
-            if (settings.location) ...[
-              const _Divider(),
-              SwitchRow(
-                label: 'Location for lock-screen logs',
-                subtitle:
-                    'Shows a short "Getting location" notification when you '
-                    'log from the lock screen.',
-                value: settings.lockScreenLocation,
-                onChanged: settings.setLockScreenLocation,
-              ),
-            ],
             const _Divider(),
             _LinkRow(
               label: 'Map: ${mapStyleLabels[settings.mapStyle]}',

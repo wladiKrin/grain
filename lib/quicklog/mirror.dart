@@ -15,14 +15,9 @@ Map<String, Object?> buildMirror({
   required List<Lens> favouriteLenses,
   required bool saveLocation,
   required bool shooting,
-  required bool lockScreenLocation,
   Lens? Function(String id)? lensById,
 }) {
-  final flags = {
-    'saveLocation': saveLocation,
-    'shooting': shooting,
-    'lockScreenLocation': lockScreenLocation,
-  };
+  final flags = {'saveLocation': saveLocation, 'shooting': shooting};
   if (roll == null) {
     return {
       'v': 1,

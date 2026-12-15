@@ -20,7 +20,7 @@ class LogTileService : TileService() {
             openApp()
             return
         }
-        QuickLogger.log(this, locked = isLocked)
+        QuickLogger.log(this, visible = false)
         draw()
     }
 
