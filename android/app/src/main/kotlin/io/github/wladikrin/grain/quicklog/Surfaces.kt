@@ -8,5 +8,6 @@ object Surfaces {
         val app = context.applicationContext
         ShootingNotification.update(app)
         LogWidgets.refresh(app)
+        LogTileService.refresh(app)
     }
 }
