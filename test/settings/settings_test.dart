@@ -30,6 +30,28 @@ void main() {
     expect((await Settings.load()).theme, ThemeChoice.light);
   });
 
+  test('quick-log settings default off and persist', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await Settings.load();
+    expect(s.shootingRollId, isNull);
+    expect(s.lockScreenLocation, isFalse);
+    await s.setShootingRollId('r1');
+    await s.setLockScreenLocation(true);
+    final r = await Settings.load();
+    expect(r.shootingRollId, 'r1');
+    expect(r.lockScreenLocation, isTrue);
+    await r.setShootingRollId(null);
+    expect((await Settings.load()).shootingRollId, isNull);
+  });
+
+  test('quick-log settings do not travel in a backup', () async {
+    final s = Settings.inMemory();
+    await s.setShootingRollId('r1');
+    await s.setLockScreenLocation(true);
+    expect(s.backupMap().keys, isNot(contains('quicklogShootingRoll')));
+    expect(s.backupMap().keys, isNot(contains('quicklogLockScreenLocation')));
+  });
+
   test('an unknown stored theme choice falls back to system', () async {
     SharedPreferences.setMockInitialValues({'themeChoice': 'sepia'});
     expect((await Settings.load()).theme, ThemeChoice.system);

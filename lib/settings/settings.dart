@@ -35,6 +35,8 @@ class Settings extends ChangeNotifier {
     required this._clickSound,
     required this._theme,
     required this._mapStyle,
+    required this._shootingRollId,
+    required this._lockScreenLocation,
   }) : _calibrationThirds = thirds,
        _viewfinderOn = vf;
 
@@ -53,6 +55,8 @@ class Settings extends ChangeNotifier {
   static const _kClick = 'clickSound';
   static const _kTheme = 'themeChoice';
   static const _kMapStyle = 'mapStyle';
+  static const _kShootingRoll = 'quicklogShootingRoll';
+  static const _kLockScreenLocation = 'quicklogLockScreenLocation';
 
   /// The switch [_kMapStyle] replaced: on was OpenStreetMap as it draws.
   static const _kOnlineMap = 'onlineMap';
@@ -86,6 +90,8 @@ class Settings extends ChangeNotifier {
         // A style this version does not know: nothing goes online.
         final name => MapStyle.values.asNameMap()[name] ?? MapStyle.offline,
       },
+      shootingRollId: p.getString(_kShootingRoll),
+      lockScreenLocation: p.getBool(_kLockScreenLocation) ?? false,
     );
   }
 
@@ -103,6 +109,8 @@ class Settings extends ChangeNotifier {
   bool _clickSound = false;
   ThemeChoice _theme = ThemeChoice.system;
   MapStyle _mapStyle = MapStyle.offline;
+  String? _shootingRollId;
+  bool _lockScreenLocation = false;
 
   /// -9..9.
   int get calibrationThirds => _calibrationThirds;
@@ -142,6 +150,13 @@ class Settings extends ChangeNotifier {
 
   /// Whether the map loads online tiles ([mapStyle] is not offline).
   bool get onlineMap => _mapStyle.online;
+
+  /// The roll whose Shooting notification is on (quick log), or null.
+  String? get shootingRollId => _shootingRollId;
+
+  /// Whether a quick log from the lock screen gets a location through a
+  /// short foreground service.
+  bool get lockScreenLocation => _lockScreenLocation;
 
   Future<void> setCalibrationThirds(int v) async {
     v = v.clamp(-maxThirds, maxThirds);
@@ -227,6 +242,24 @@ class Settings extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setString(_kMapStyle, v.name);
     await _prefs?.remove(_kOnlineMap);
+  }
+
+  Future<void> setShootingRollId(String? v) async {
+    if (v == _shootingRollId) return;
+    _shootingRollId = v;
+    notifyListeners();
+    if (v == null) {
+      await _prefs?.remove(_kShootingRoll);
+    } else {
+      await _prefs?.setString(_kShootingRoll, v);
+    }
+  }
+
+  Future<void> setLockScreenLocation(bool v) async {
+    if (v == _lockScreenLocation) return;
+    _lockScreenLocation = v;
+    notifyListeners();
+    await _prefs?.setBool(_kLockScreenLocation, v);
   }
 
   /// The settings a backup carries. Calibration belongs to this phone's

@@ -19,6 +19,8 @@ import 'map/map_screen.dart';
 import 'meter/meter_controller.dart';
 import 'meter/meter_screen.dart';
 import 'metering/meter_channel.dart';
+import 'quicklog/quicklog_channel.dart';
+import 'quicklog/quicklog_sync.dart';
 import 'rolls/latitude.dart';
 import 'rolls/location.dart';
 import 'rolls/location_channel.dart';
@@ -64,6 +66,16 @@ Future<void> main() async {
       location: location,
     ),
   );
+  // Frames logged from the notification, widget or tile while the app was
+  // closed are in the roll before anything is shown.
+  final quickLog = QuickLogSync(
+    rolls: rolls,
+    gear: gear,
+    settings: settings,
+    channel: QuickLogChannel(),
+  );
+  await quickLog.drain();
+  quickLog.start();
   runApp(
     GrainApp(
       source: source,
@@ -71,6 +83,7 @@ Future<void> main() async {
       gear: gear,
       location: location,
       rolls: rolls,
+      quickLog: quickLog,
     ),
   );
 }
@@ -123,6 +136,7 @@ class GrainApp extends StatefulWidget {
     GearPlatform? platform,
     LocationSource? location,
     this.rolls,
+    this.quickLog,
     this.engineSwitch = kDebugMode,
   }) : source = source ?? MeterChannel(),
        platform = platform ?? const SystemGearPlatform(),
@@ -145,6 +159,9 @@ class GrainApp extends StatefulWidget {
 
   /// Defaults to an in-memory controller owned by the app (tests).
   final RollController? rolls;
+
+  /// The native quick-log link; null in tests.
+  final QuickLogSync? quickLog;
 
   /// Whether the phone-AE setting is offered and obeyed: debug builds only,
   /// for comparing the engines. Release builds always meter with Grain's
@@ -201,7 +218,10 @@ class _GrainAppState extends State<GrainApp> {
     super.initState();
     // Camera is held only while the app is in the foreground.
     _lifecycle = AppLifecycleListener(
-      onResume: _controller.enterForeground,
+      onResume: () {
+        _controller.enterForeground();
+        unawaited(widget.quickLog?.drain());
+      },
       onInactive: _controller.enterBackground,
       onHide: _controller.enterBackground,
       onPause: _controller.enterBackground,
@@ -212,6 +232,7 @@ class _GrainAppState extends State<GrainApp> {
     _controller.addListener(_onController);
     _gear.addListener(_onGear);
     _rolls.addListener(_onRolls);
+    widget.quickLog?.onDropped = _quickLogDropped;
     _syncRollIso();
     _controller.resume();
   }
@@ -233,6 +254,20 @@ class _GrainAppState extends State<GrainApp> {
     if (_controller.phoneAe != _phoneAe) {
       unawaited(_controller.setPhoneAe(_phoneAe));
     }
+  }
+
+  void _quickLogDropped(int n) {
+    final context = _navigator.currentContext;
+    if (context == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          n == 1
+              ? 'A quick-logged frame was for a deleted roll and was not kept.'
+              : '$n quick-logged frames were for a deleted roll and were not kept.',
+        ),
+      ),
+    );
   }
 
   /// Equal setups are a no-op on the controller, so the two-way sync below
