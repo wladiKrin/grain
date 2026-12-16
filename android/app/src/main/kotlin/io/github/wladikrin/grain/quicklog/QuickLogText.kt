@@ -29,6 +29,12 @@ object QuickLogText {
     /** The large widget's count: frames logged so far. */
     fun loggedCount(roll: RollInfo, logged: Int): String = "$logged/${roll.size}"
 
+    /** The tall widget's extra line: the ISO the roll is exposed at and the frames left. */
+    fun info(roll: RollInfo, logged: Int): String {
+        val left = roll.size - logged
+        return "ISO ${roll.iso} · " + if (left > 0) "$left left" else "roll full"
+    }
+
     /** The tile's subtitle. */
     fun compactTitle(roll: RollInfo, next: String): String = "Roll ${roll.number} · next $next"
 
@@ -36,6 +42,9 @@ object QuickLogText {
     fun nextLine(roll: RollInfo, next: String, n: Next): String = "next ${count(roll, next)} · ${settings(n)}"
 
     fun logButton(next: String): String = "Log frame $next"
+
+    /** The one-cell widget: Log and the next frame. */
+    fun tinyLog(next: String): String = "Log $next"
 
     /** The widget's line under Log: the last quick log, or where the settings come from. */
     fun status(roll: RollInfo, last: Pair<QuickLogStore.Last, String>?): String = when {

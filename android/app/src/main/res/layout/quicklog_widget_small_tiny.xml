@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick log, small, one cell: only Log, with the next frame. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ql_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp">
+
+    <TextView
+        android:id="@+id/ql_no_roll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/ql_bg"
+        android:gravity="center"
+        android:text="@string/ql_no_roll"
+        android:textColor="@color/ql_secondary"
+        android:textSize="12sp"
+        android:visibility="gone"/>
+
+    <LinearLayout
+        android:id="@+id/ql_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ql_log"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/ql_button"
+            android:gravity="center"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="Log 7"
+            android:textColor="@color/ql_on_accent"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
+    </LinearLayout>
+</FrameLayout>

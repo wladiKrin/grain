@@ -4,19 +4,24 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.text.format.DateFormat
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import io.github.wladikrin.grain.R
 import java.util.Date
 
-/** Quick log, small (4×1): the roll, the next frame with its settings, and Log. */
+/** Quick log, small (4×1): the roll, the next frame with its settings, and Log; one cell: only Log. */
 class LogWidgetSmall : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
         LogWidgets.render(context, manager, ids, large = false)
 }
 
-/** Quick log, large: also the lens chip, aperture and shutter steppers, status and Undo. */
+/**
+ * Quick log, large: also the lens chip, aperture and shutter steppers, status and Undo, in three
+ * layouts by size (compact, default, tall).
+ */
 class LogWidgetLarge : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
         LogWidgets.render(context, manager, ids, large = true)
@@ -29,17 +34,34 @@ object LogWidgets {
         render(context, m, m.getAppWidgetIds(ComponentName(context, LogWidgetLarge::class.java)), large = true)
     }
 
+    /**
+     * Each layout with the smallest size (dp) its content needs: Android shows the largest one that
+     * fits the widget, so controls never overlap. Before Android 12, the default layout only.
+     */
+    private val smallSizes = listOf(
+        R.layout.quicklog_widget_small_tiny to SizeF(40f, 40f),
+        R.layout.quicklog_widget_small to SizeF(200f, 40f),
+    )
+    private val largeSizes = listOf(
+        R.layout.quicklog_widget_large_compact to SizeF(250f, 160f),
+        R.layout.quicklog_widget_large to SizeF(250f, 250f),
+        R.layout.quicklog_widget_large_tall to SizeF(250f, 320f),
+    )
+
     fun render(context: Context, manager: AppWidgetManager, ids: IntArray, large: Boolean) {
         if (ids.isEmpty()) return
-        val views = views(context, large)
+        val sizes = if (large) largeSizes else smallSizes
+        val views = if (Build.VERSION.SDK_INT >= 31) {
+            RemoteViews(sizes.associate { (layout, size) -> size to views(context, layout) })
+        } else {
+            views(context, if (large) R.layout.quicklog_widget_large else R.layout.quicklog_widget_small)
+        }
         for (id in ids) manager.updateAppWidget(id, views)
     }
 
-    private fun views(context: Context, large: Boolean): RemoteViews {
-        val rv = RemoteViews(
-            context.packageName,
-            if (large) R.layout.quicklog_widget_large else R.layout.quicklog_widget_small,
-        )
+    private fun views(context: Context, layout: Int): RemoteViews {
+        val rv = RemoteViews(context.packageName, layout)
+        val large = layout in largeSizes.map { it.first }
         val v = QuickLogger.state(context)
         val roll = v.roll
         val next = v.nextLabel
@@ -53,6 +75,11 @@ object LogWidgets {
         rv.setViewVisibility(R.id.ql_content, View.VISIBLE)
         rv.setViewVisibility(R.id.ql_no_roll, View.GONE)
         rv.setOnClickPendingIntent(R.id.ql_log, QuickLogReceiver.pending(context, QuickLogReceiver.LOG))
+        if (layout == R.layout.quicklog_widget_small_tiny) {
+            rv.setTextViewText(R.id.ql_log, QuickLogText.tinyLog(next))
+            rv.setContentDescription(R.id.ql_log, QuickLogText.logButton(next))
+            return rv
+        }
         if (!large) {
             rv.setTextViewText(R.id.ql_roll, QuickLogText.rollTitle(roll))
             rv.setTextViewText(R.id.ql_settings, QuickLogText.nextLine(roll, next, v.next))
@@ -68,6 +95,7 @@ object LogWidgets {
         rv.setTextViewText(R.id.ql_aperture, v.next.apertureLabel ?: "–")
         rv.setTextViewText(R.id.ql_shutter, v.next.shutter ?: "–")
         rv.setTextViewText(R.id.ql_status, QuickLogText.status(roll, last))
+        rv.setTextViewText(R.id.ql_info, QuickLogText.info(roll, v.logged ?: 0))
         if (m.lenses.isEmpty()) {
             rv.setViewVisibility(R.id.ql_lens, View.GONE)
         } else {
