@@ -30,6 +30,23 @@ void main() {
     expect((await Settings.load()).theme, ThemeChoice.light);
   });
 
+  test('the shooting roll defaults off and persists', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await Settings.load();
+    expect(s.shootingRollId, isNull);
+    await s.setShootingRollId('r1');
+    final r = await Settings.load();
+    expect(r.shootingRollId, 'r1');
+    await r.setShootingRollId(null);
+    expect((await Settings.load()).shootingRollId, isNull);
+  });
+
+  test('the shooting roll does not travel in a backup', () async {
+    final s = Settings.inMemory();
+    await s.setShootingRollId('r1');
+    expect(s.backupMap().keys, isNot(contains('quicklogShootingRoll')));
+  });
+
   test('an unknown stored theme choice falls back to system', () async {
     SharedPreferences.setMockInitialValues({'themeChoice': 'sepia'});
     expect((await Settings.load()).theme, ThemeChoice.system);

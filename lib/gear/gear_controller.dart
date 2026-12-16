@@ -82,6 +82,12 @@ class GearController extends ChangeNotifier {
 
   // Lookup -----------------------------------------------------------------
 
+  /// A user or library body by id.
+  Body? bodyById(String id) => _bodyById(id);
+
+  /// A user or library lens by id.
+  Lens? lensById(String id) => _lensById(id);
+
   Body? _bodyById(String id) {
     for (final b in [..._userBodies, ..._library.bodies]) {
       if (b.id == id) return b;

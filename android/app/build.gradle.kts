@@ -127,4 +127,6 @@ dependencies {
     implementation("org.maplibre.gl:android-sdk-opengl:13.7.1")
     implementation("com.squareup.okhttp3:okhttp:5.4.0")
     testImplementation("junit:junit:4.13.2")
+    // Real org.json for the quick-log JSON tests (android.jar has only stubs).
+    testImplementation("org.json:json:20250517")
 }

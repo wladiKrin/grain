@@ -14,6 +14,7 @@ import '../ui/dial/swipe_dial.dart';
 import '../ui/haptics.dart';
 import '../ui/permissions.dart';
 import '../ui/round_button.dart';
+import '../ui/switch_row.dart';
 import '../ui/theme.dart';
 import '../version.dart';
 import 'licences.dart';
@@ -150,40 +151,40 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             const _Divider(),
-            _SwitchRow(
+            SwitchRow(
               label: 'Haptic feedback',
               value: settings.haptics,
               onChanged: settings.setHaptics,
             ),
             const _Divider(),
-            _SwitchRow(
+            SwitchRow(
               label: 'Click sound',
               subtitle: 'A soft click at each dial step.',
               value: settings.clickSound,
               onChanged: settings.setClickSound,
             ),
             const _Divider(),
-            _SwitchRow(
+            SwitchRow(
               label: 'Camera-shake warning',
               subtitle: 'Marks shutter speeds slower than 1/focal length (35 mm equivalent).',
               value: settings.shakeWarning,
               onChanged: settings.setShakeWarning,
             ),
             const _Divider(),
-            _SwitchRow(
+            SwitchRow(
               label: 'Open with viewfinder on',
               value: settings.viewfinderOn,
               onChanged: settings.setViewfinderOn,
             ),
             const _Divider(),
-            _SwitchRow(
+            SwitchRow(
               label: 'Reference snapshots',
               subtitle: 'A small picture of the scene with each frame, kept on this phone.',
               value: settings.snapshots,
               onChanged: settings.setSnapshots,
             ),
             const _Divider(),
-            _SwitchRow(
+            SwitchRow(
               label: 'Save location',
               subtitle: 'Off: no location is stored anywhere.',
               value: settings.location,
@@ -199,7 +200,7 @@ class SettingsScreen extends StatelessWidget {
             _ThemeRow(value: settings.theme, onChanged: settings.setTheme),
             const _Divider(),
             if (engineSwitch) ...[
-              _SwitchRow(
+              SwitchRow(
                 label: 'Meter with the phone\u2019s auto-exposure',
                 subtitle: 'For comparison only: reads brighter than Grain\u2019s own metering in dim light. The EV line shows AE while it is on.',
                 value: settings.phoneAe,
@@ -282,61 +283,6 @@ class _LinkRow extends StatelessWidget {
                 Icon(Icons.chevron_right, color: g.secondary),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.subtitle,
-  });
-
-  final String label;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final g = context.grain;
-    return MergeSemantics(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onChanged(!value),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(label, style: TextStyle(fontSize: 15, color: g.ink)),
-                    if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        style: TextStyle(fontSize: 13, color: g.secondary),
-                      ),
-                  ],
-                ),
-              ),
-              Switch(
-                value: value,
-                onChanged: onChanged,
-                activeThumbColor: g.ground,
-                activeTrackColor: g.ink,
-                inactiveThumbColor: g.faded,
-                inactiveTrackColor: g.ground,
-                trackOutlineColor: WidgetStatePropertyAll(g.border),
-              ),
-            ],
           ),
         ),
       ),

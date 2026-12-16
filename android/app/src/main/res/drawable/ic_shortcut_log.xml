@@ -1,0 +1,9 @@
+<!-- App shortcut icon: Grain's lens ring on the ground colour. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#141414"/>
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_quicklog_dark" android:inset="12dp"/>
+</layer-list>

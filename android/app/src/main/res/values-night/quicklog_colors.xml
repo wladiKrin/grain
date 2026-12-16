@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ql_ground">#151413</color>
+    <color name="ql_ink">#ECE8E1</color>
+    <color name="ql_secondary">#A39E95</color>
+    <color name="ql_border">#3A3733</color>
+    <color name="ql_divider">#2C2A27</color>
+    <color name="ql_accent">#E0553A</color>
+    <color name="ql_on_accent">#151413</color>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grain's palette (lib/ui/theme.dart) for the quick-log widgets. -->
+<resources>
+    <color name="ql_ground">#F4F2EE</color>
+    <color name="ql_ink">#141414</color>
+    <color name="ql_secondary">#5E5B55</color>
+    <color name="ql_border">#C9C4BA</color>
+    <color name="ql_divider">#D9D5CD</color>
+    <color name="ql_accent">#B8321A</color>
+    <color name="ql_on_accent">#FFFFFF</color>
+</resources>

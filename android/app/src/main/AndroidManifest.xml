@@ -7,6 +7,14 @@
          tile.openstreetmap.org, opentopomap.org), and only with one chosen
          (Offline by default). The meter never uses the network. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The roll notification while Shooting is on (quick log); asked for
+         when the switch is turned on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Quick log: one fix for a frame logged from the notification, a
+         widget or the tile, in a short foreground service the tap starts
+         (with Save location on). Never background location. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <!-- MapLibre's own manifest asks for these; Grain does not need them.
          MapLibre is told whether it may go online (MapNetPlugin.kt) instead
          of asking Android for the network state. -->
@@ -46,7 +54,59 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts"/>
         </activity>
+        <activity
+            android:name=".quicklog.ShortcutLogActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <service
+            android:name=".quicklog.FixService"
+            android:exported="false"
+            android:foregroundServiceType="location"/>
+        <service
+            android:name=".quicklog.LogTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quicklog"
+            android:label="@string/ql_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true"/>
+        </service>
+        <receiver
+            android:name=".quicklog.QuickLogReceiver"
+            android:exported="false"/>
+        <receiver
+            android:name=".quicklog.LogWidgetSmall"
+            android:exported="false"
+            android:label="@string/ql_widget_small">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quicklog_widget_small_info"/>
+        </receiver>
+        <receiver
+            android:name=".quicklog.LogWidgetLarge"
+            android:exported="false"
+            android:label="@string/ql_widget_large">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quicklog_widget_large_info"/>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

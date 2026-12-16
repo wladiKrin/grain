@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick log, small, roll and film, next frame and settings, and Log. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ql_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/ql_bg"
+    android:paddingStart="16dp"
+    android:paddingEnd="10dp">
+
+    <TextView
+        android:id="@+id/ql_no_roll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="@string/ql_no_roll"
+        android:textColor="@color/ql_secondary"
+        android:textSize="15sp"
+        android:visibility="gone"/>
+
+    <LinearLayout
+        android:id="@+id/ql_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/ql_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/ql_roll"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Roll 3 · Velvia 50"
+                android:textColor="@color/ql_ink"
+                android:textSize="17sp" android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/ql_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="next 7/10 · f/8 · 1/125 · 105mm"
+                android:textColor="@color/ql_secondary"
+                android:textSize="15sp"/>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/ql_log"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/ql_button"
+            android:gravity="center"
+            android:paddingStart="26dp"
+            android:paddingEnd="26dp"
+            android:text="Log"
+            android:textColor="@color/ql_on_accent"
+            android:textSize="18sp"
+            android:textStyle="bold"/>
+    </LinearLayout>
+</FrameLayout>

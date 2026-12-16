@@ -35,6 +35,7 @@ class Settings extends ChangeNotifier {
     required this._clickSound,
     required this._theme,
     required this._mapStyle,
+    required this._shootingRollId,
   }) : _calibrationThirds = thirds,
        _viewfinderOn = vf;
 
@@ -53,6 +54,7 @@ class Settings extends ChangeNotifier {
   static const _kClick = 'clickSound';
   static const _kTheme = 'themeChoice';
   static const _kMapStyle = 'mapStyle';
+  static const _kShootingRoll = 'quicklogShootingRoll';
 
   /// The switch [_kMapStyle] replaced: on was OpenStreetMap as it draws.
   static const _kOnlineMap = 'onlineMap';
@@ -86,6 +88,7 @@ class Settings extends ChangeNotifier {
         // A style this version does not know: nothing goes online.
         final name => MapStyle.values.asNameMap()[name] ?? MapStyle.offline,
       },
+      shootingRollId: p.getString(_kShootingRoll),
     );
   }
 
@@ -103,6 +106,7 @@ class Settings extends ChangeNotifier {
   bool _clickSound = false;
   ThemeChoice _theme = ThemeChoice.system;
   MapStyle _mapStyle = MapStyle.offline;
+  String? _shootingRollId;
 
   /// -9..9.
   int get calibrationThirds => _calibrationThirds;
@@ -142,6 +146,9 @@ class Settings extends ChangeNotifier {
 
   /// Whether the map loads online tiles ([mapStyle] is not offline).
   bool get onlineMap => _mapStyle.online;
+
+  /// The roll whose Shooting notification is on (quick log), or null.
+  String? get shootingRollId => _shootingRollId;
 
   Future<void> setCalibrationThirds(int v) async {
     v = v.clamp(-maxThirds, maxThirds);
@@ -227,6 +234,17 @@ class Settings extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setString(_kMapStyle, v.name);
     await _prefs?.remove(_kOnlineMap);
+  }
+
+  Future<void> setShootingRollId(String? v) async {
+    if (v == _shootingRollId) return;
+    _shootingRollId = v;
+    notifyListeners();
+    if (v == null) {
+      await _prefs?.remove(_kShootingRoll);
+    } else {
+      await _prefs?.setString(_kShootingRoll, v);
+    }
   }
 
   /// The settings a backup carries. Calibration belongs to this phone's

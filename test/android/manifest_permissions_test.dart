@@ -25,6 +25,12 @@ void main() {
       'android.permission.ACCESS_FINE_LOCATION',
       // The map's opt-in online tiles only (Settings > Map).
       'android.permission.INTERNET',
+      // The Shooting notification (quick log), asked for when turned on.
+      'android.permission.POST_NOTIFICATIONS',
+      // Quick log: a short location service started by a notification,
+      // widget or tile tap (with Save location on).
+      'android.permission.FOREGROUND_SERVICE',
+      'android.permission.FOREGROUND_SERVICE_LOCATION',
     ]);
     // MapLibre's manifest asks for these; Grain takes them out (MapLibre is
     // told the network state instead, MapNetPlugin.kt).

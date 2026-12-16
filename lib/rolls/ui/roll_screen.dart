@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../gear/gear_controller.dart';
 import '../../gear/model.dart';
+import '../../quicklog/no_location.dart';
+import '../../settings/settings.dart';
 import '../../ui/haptics.dart';
+import '../../ui/permissions.dart';
+import '../../ui/switch_row.dart';
 import '../../ui/theme.dart';
 import '../model.dart';
 import '../numbering.dart';
@@ -34,6 +41,8 @@ class RollScreen extends StatefulWidget {
     required this.rollId,
     this.onExport,
     this.onOpenMap,
+    this.settings,
+    this.requestNotifications,
   });
 
   final RollController rolls;
@@ -44,6 +53,12 @@ class RollScreen extends StatefulWidget {
 
   /// Opens the map (see [RollsScreen.onOpenMap]); here with this roll.
   final void Function({String? rollId})? onOpenMap;
+
+  /// Holds the Shooting switch (quick log); without it there is none.
+  final Settings? settings;
+
+  /// Asks for the notification permission; defaults to the system prompt.
+  final Future<PermissionOutcome> Function()? requestNotifications;
 
   @override
   State<RollScreen> createState() => _RollScreenState();
@@ -61,13 +76,36 @@ class _RollScreenState extends State<RollScreen> {
   void initState() {
     super.initState();
     widget.rolls.addListener(_sync);
+    widget.settings?.addListener(_settingsChanged);
     _sync();
   }
 
   @override
   void dispose() {
     widget.rolls.removeListener(_sync);
+    widget.settings?.removeListener(_settingsChanged);
     super.dispose();
+  }
+
+  void _settingsChanged() => setState(() {});
+
+  static Future<PermissionOutcome> _askNotifications() async =>
+      outcomeOf(await Permission.notification.request());
+
+  Future<void> _setShooting(Roll roll, bool on) async {
+    final s = widget.settings!;
+    if (!on) return s.setShootingRollId(null);
+    final ask = widget.requestNotifications ?? _askNotifications;
+    if (await ask() != PermissionOutcome.granted) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Grain needs the notification permission for this.'),
+        ),
+      );
+      return;
+    }
+    await s.setShootingRollId(roll.id);
   }
 
   void _sync() {
@@ -260,6 +298,16 @@ class _RollScreenState extends State<RollScreen> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(roll.notes, style: const TextStyle(fontSize: 15)),
             ),
+          if (widget.settings case final s? when roll.isActive)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SwitchRow(
+                label: 'Shooting',
+                subtitle: 'Notification with Log and Undo',
+                value: s.shootingRollId == roll.id,
+                onChanged: (on) => unawaited(_setShooting(roll, on)),
+              ),
+            ),
         ],
       ),
     );
@@ -271,6 +319,7 @@ class _RollScreenState extends State<RollScreen> {
     int i,
     MaterialLocalizations loc, {
     required bool multiCamera,
+    bool noLocation = false,
   }) {
     final e = f.exposure;
     final over = overrun(roll, f.number);
@@ -346,6 +395,30 @@ class _RollScreenState extends State<RollScreen> {
                       Text(
                         detail,
                         style: TextStyle(color: g.secondary, fontSize: 13),
+                      ),
+                    if (noLocation)
+                      Semantics(
+                        container: true,
+                        label: 'No location',
+                        excludeSemantics: true,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 3,
+                          children: [
+                            Icon(
+                              Icons.location_off_outlined,
+                              size: 14,
+                              color: g.secondary,
+                            ),
+                            Text(
+                              'No location',
+                              style: TextStyle(
+                                color: g.secondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     if (e.iso != null)
                       Semantics(
@@ -429,6 +502,7 @@ class _RollScreenState extends State<RollScreen> {
     final loc = MaterialLocalizations.of(context);
     final frames = _frames ?? const <Frame>[];
     final multi = isMultiCamera(roll, frames);
+    final noLocation = framesMissingLocation(frames);
     return Scaffold(
       appBar: AppBar(
         title: Text('Roll ${roll.number}'),
@@ -473,7 +547,14 @@ class _RollScreenState extends State<RollScreen> {
         itemCount: frames.length + 1,
         itemBuilder: (context, i) => i == 0
             ? _header(roll, frames, loc)
-            : _row(roll, frames[i - 1], i - 1, loc, multiCamera: multi),
+            : _row(
+                roll,
+                frames[i - 1],
+                i - 1,
+                loc,
+                multiCamera: multi,
+                noLocation: noLocation.contains(frames[i - 1].id),
+              ),
       ),
     );
   }

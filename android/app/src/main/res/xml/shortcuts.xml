@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press on the app icon. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="log_frame"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_log"
+        android:shortcutShortLabel="@string/ql_shortcut_log">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.wladikrin.grain"
+            android:targetClass="io.github.wladikrin.grain.quicklog.ShortcutLogActivity"/>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_meter"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_meter"
+        android:shortcutShortLabel="@string/ql_shortcut_meter">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.wladikrin.grain"
+            android:targetClass="io.github.wladikrin.grain.MainActivity"/>
+    </shortcut>
+</shortcuts>

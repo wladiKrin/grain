@@ -312,6 +312,33 @@ For rows that need a roll of 72 frames (7.25) or 40+ frames with snapshots
 | 7.33 | Online style (a raster one, then Streets), airplane mode (or Wi-Fi off and no data); open the map and pan to a new area | Raster styles: the offline land and markers show where tiles are missing; Streets: tiles and the style seen before come from MapLibre's cache, an area never seen stays empty (if the style was never loaded, only the markers). After a few failed requests (Streets never loaded: at once) a note at the top says "Couldn't load the online map. Check your connection, or allow Network for Grain in its app permissions." with Open settings and a close button; no dialog, no crash. Close hides the note. Turn the network back on and pan, or leave the app and come back: the map loads and the note goes | |
 | 7.34 | GrapheneOS: Grain's Network permission off (App info > Permissions; it is off after an update that added it), an online style; open the map | The note of 7.33 (no system prompt: GrapheneOS's Network toggle cannot be asked for; Grain does not hold ACCESS_NETWORK_STATE, so MapLibre is not told the network is gone and only the failed requests show it). Open settings opens Grain's App info; turn Network on and come back: the style loads again by itself and the note goes. With Network off and the Offline style the map is complete, as in 7.31a. The meter works as before | |
 
+## 7b. Quick log: notification, widgets, tile, shortcut
+
+Start with a roll loaded, Save location on and location allowed "while using
+the app". "App closed" means swiped away from Recents.
+
+- [ ] Done: all rows of this step.
+
+| # | Action | Expected | Result |
+|---|---|---|---|
+| 7b.1 | Roll screen: turn Shooting on (first time on Android 13+: the notification permission prompt; allow) | A silent notification "Roll N · next X/size" with the settings, and Log and Stop | |
+| 7b.2 | Shooting on, refuse the permission instead (clear it in App info first) | The switch stays off; snackbar "Grain needs the notification permission for this." | |
+| 7b.3 | Lock the phone; on the lock screen look at the notification | Count and settings only: no film name, no camera, no place | |
+| 7b.4 | Lock screen: Log twice quickly | "Frame X logged hh:mm", then the next one; the count moves on by two | |
+| 7b.5 | Lock screen: Undo | The last frame goes; Undo disappears; the count goes back by one | |
+| 7b.6 | Stop in the notification, app closed; open the app | The notification goes at once; the roll's Shooting switch is off; the frames from 7b.4 (minus the undone one) are in the roll with the right numbers | |
+| 7b.7 | App open on the roll screen, pull down the shade and Log | The frame appears in the roll at once, once | |
+| 7b.8 | Add both widgets ("Grain: log frame" and "… with settings"), light and dark mode; resize each from smallest to largest | Paper or dark ground as the app; roll, next frame, settings; the small one shows "Roll N · film" and "next X/size · settings"; the large one has "logged/size" at the top, the lens beside the camera, steppers, Log and status. Resizing never overlaps: the small one shrinks to only "Log N", the large one to a compact layout with smaller controls, and grows to larger controls with "ISO · N left" | |
+| 7b.9 | Large widget: step the aperture down and up to both ends; step the shutter; tap the lens chip through every favourite (with none: every lens for the camera); without a lens, step the aperture | One value per tap in the camera's steps; stops at the lens's and body's limits; without a lens, third stops; a lens change keeps the aperture inside the new lens's range | |
+| 7b.10 | Large widget: Log, then open the app | The frame has the stepped settings; the widget's status shows "Frame X logged"; Undo works until something else is logged | |
+| 7b.11 | In the app log a frame with the meter, look at the widget | Undo is gone; the settings are the meter frame's | |
+| 7b.12 | Add the Quick Settings tile; tap it unlocked and on the lock screen | Each tap logs (subtitle "Frame X logged"); from the lock screen without unlocking | |
+| 7b.13 | Long-press the app icon: Log frame; then Open meter | A toast "Frame X logged" and no app screen; then the meter opens | |
+| 7b.14 | After 7b.4, 7b.10 and 7b.12, open the roll | Each Log from the notification, widget or tile showed a brief "Getting location" notification; the frames have a location (lock-screen ones only if Android allowed it); frames without one show "No location" | |
+| 7b.15 | App closed, phone unlocked: Log from the notification; then the same with Save location off | First: a brief "Getting location" notification and the frame has a location. Second: no such notification, no location, and no "No location" mark unless other frames have one | |
+| 7b.16 | Finish the roll in the app | The notification goes; the widgets and tile say "No roll loaded" and a tap opens the app | |
+| 7b.17 | Reboot with Shooting on; open the app | No notification after the reboot until the app is opened; then it is back | |
+
 ## 8. Export roll, export/import everything, auto-backup restore
 
 - [ ] Done: all rows of this step.
@@ -382,7 +409,7 @@ For rows that need a roll of 72 frames (7.25) or 40+ frames with snapshots
 | 12.2 | Switch themed icons on (Settings, Wallpaper & style) | The icon becomes the monochrome aperture, tinted by the wallpaper | |
 | 12.3 | App info | Shows version 1.0.0 | |
 | 12.4 | `ls -l build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` | About 15.9 MB (15,915,322 bytes with compressed native libraries; uncompressed it was 34,439,530 bytes with MapLibre: +11.3 MB over 23.1 MB, nearly all `libmaplibre.so`); before it, about 22.6 MB (22,593,812 bytes with the canvas-drawn basemap; 22,593,768 bytes with the first map: +~1.0 MB over 21.6 MB, of it 446 KB the compressed basemap and the rest flutter_map code; 21,405,109 bytes at 98d3bf7; accepted above the plan's ~20 MB) | |
-| 12.5 | `$ANDROID_HOME/build-tools/*/aapt2 dump permissions` on the APK | CAMERA, ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION, INTERNET and DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION only. No ACCESS_NETWORK_STATE or ACCESS_WIFI_STATE (MapLibre's, removed). INTERNET is for the map's online styles alone (openfreemap.org, openstreetmap.org, opentopomap.org): with the map style Offline (the default) no connection is made (check with 7.31) | |
+| 12.5 | `$ANDROID_HOME/build-tools/*/aapt2 dump permissions` on the APK | CAMERA, ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION, INTERNET, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_LOCATION and DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION only (POST_NOTIFICATIONS for the Shooting notification, the two FOREGROUND_SERVICE ones for the optional lock-screen location). No ACCESS_NETWORK_STATE or ACCESS_WIFI_STATE (MapLibre's, removed). INTERNET is for the map's online styles alone (openfreemap.org, openstreetmap.org, opentopomap.org): with the map style Offline (the default) no connection is made (check with 7.31) | |
 | 12.6 | `unzip -p <apk> 'classes*.dex' \| grep -a -c -e 'com/google/android/gms' -e 'com/google/firebase'` | `0` | |
 | 12.7 | Unsigned F-Droid build. On a fresh clone run `flutter build apk --release` once first (it writes `android/gradlew`, which is not in the repository). Then `cd android && GRAIN_UNSIGNED=1 ./gradlew :app:assembleRelease`; sign `build/app/outputs/apk/release/app-release-unsigned.apk` with your own key (`apksigner sign --ks ~/grain-release.jks <apk>`) and install it (uninstall first if the installed app has another key) | It builds and runs like the release APK. It is one universal, unobfuscated APK, so its size and bytes are not comparable with the split release APKs (see `docs/release.md`) | |
 
