@@ -25,6 +25,7 @@ import 'rolls/latitude.dart';
 import 'rolls/location.dart';
 import 'rolls/location_channel.dart';
 import 'rolls/model.dart';
+import 'rolls/numbering.dart' show frameLabel, nextNumber;
 import 'rolls/roll_controller.dart';
 import 'rolls/roll_repository.dart';
 import 'rolls/snapshot_store.dart';
@@ -122,6 +123,8 @@ loadStartup({
     rolls(),
     alongside ?? Future<void>.value(),
   ).wait;
+  // The current roll is the one in the selected camera.
+  r.followGear(g);
   return (settings: s, gear: g, rolls: r);
 }
 
@@ -230,6 +233,8 @@ class _GrainAppState extends State<GrainApp> {
     if (_phoneAe) unawaited(_controller.setPhoneAe(true));
     _controller.shakeWarning = _settings.shakeWarning;
     _controller.addListener(_onController);
+    // Before the listeners below, so they see the camera's roll.
+    _rolls.followGear(_gear);
     _gear.addListener(_onGear);
     _rolls.addListener(_onRolls);
     widget.quickLog?.onDropped = _quickLogDropped;
@@ -279,7 +284,7 @@ class _GrainAppState extends State<GrainApp> {
 
   String? _rollId;
 
-  /// The meter follows the active roll's exposed-at ISO and latitude while
+  /// The meter follows the current roll's exposed-at ISO and latitude while
   /// the roll logs for the selected body.
   void _onRolls() => _syncRollIso();
 
@@ -365,8 +370,8 @@ class _GrainAppState extends State<GrainApp> {
 
   /// Pushes a full-screen route with the meter's camera released while it
   /// (and anything opened from it) is up; the meter resumes on the way back.
-  /// When the route returns with another body selected while a roll is active
-  /// in a different one, asks what to do with the roll.
+  /// When the route returns with another body selected, asks what to do with
+  /// the roll in the body it left (see [_askBodyChange]).
   Future<T?> _pushLent<T>(WidgetBuilder builder) async {
     final navigator = _navigator.currentState;
     if (navigator == null) return null;
@@ -375,26 +380,30 @@ class _GrainAppState extends State<GrainApp> {
       () => navigator.push(MaterialPageRoute<T>(builder: builder)),
       waitForRelease: false,
     );
-    if (mounted && _gear.body?.id != before) await _askBodyChange();
+    if (mounted && _gear.body?.id != before) await _askBodyChange(before);
     return result;
   }
 
-  Future<void> _askBodyChange() async {
-    final roll = _rolls.active;
-    final c = _overlayContext;
-    if (roll == null || c == null || _rolls.logsFor(_gear.body)) return;
+  /// Asked when the body selected now holds no roll and the one left,
+  /// [from], does: the film may have moved with the user.
+  Future<void> _askBodyChange(String? from) async {
+    final roll = _rolls.loadedIn(from);
+    if (roll == null || _rolls.loadedIn(_gear.body?.id) != null) return;
     final body = _gear.body;
+    final frames = await _rolls.framesOf(roll.id);
+    final c = _overlayContext;
+    if (!mounted || c == null || !c.mounted) return;
     final choice = await showBodyChangeDialog(
       c,
       roll: roll,
-      nextLabel: _rolls.nextLabel!,
+      nextLabel: frameLabel(nextNumber(roll, frames)),
       to: body,
     );
     if (!mounted) return;
     switch (choice) {
       case BodyChangeChoice.continueRoll:
         await _rolls.continueRoll(roll.id, body!);
-      case BodyChangeChoice.finishAndStart:
+      case BodyChangeChoice.startNew:
         await _startRoll();
       case BodyChangeChoice.meterOnly || null:
         break;
@@ -498,7 +507,7 @@ class _GrainAppState extends State<GrainApp> {
         rolls: _rolls,
         onOpenLibrary: _openLibrary,
         onOpenLensPicker: _openLensPicker,
-        onBodyCycled: () => unawaited(_askBodyChange()),
+        onBodyCycled: (from) => unawaited(_askBodyChange(from)),
         onOpenSettings: _openSettings,
         onOpenRolls: _openRolls,
         onStartRoll: () => unawaited(_startRoll()),

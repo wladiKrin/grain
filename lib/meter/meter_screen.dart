@@ -73,8 +73,9 @@ class MeterScreen extends StatefulWidget {
   /// no favorite lens to cycle.
   final VoidCallback? onOpenLensPicker;
 
-  /// After a tap on the camera chip moved to another favorite body.
-  final VoidCallback? onBodyCycled;
+  /// After a tap on the camera chip moved to another favorite body; told
+  /// the id of the body it left.
+  final void Function(String? from)? onBodyCycled;
 
   /// Defaults to the system permission request; tests pass a fake.
   final CameraPermissionRequest? requestCameraPermission;
@@ -202,14 +203,18 @@ class _MeterScreenState extends State<MeterScreen> {
     return math.max(16, MediaQuery.sizeOf(context).height - top + 8);
   }
 
-  /// Line 2 of the header: roll progress, the meter-only note, or the format.
+  /// Line 2 of the header: roll progress, the meter-only note (where the
+  /// roll is, when only one is loaded elsewhere), or the format.
   String _statusLine(String formatLabel) {
     final roll = _rolls.active;
-    if (roll == null) return formatLabel;
-    if (_rolls.logsFor(_gear.body)) {
+    if (roll != null && _rolls.logsFor(_gear.body)) {
       return rollStatus(roll, _rolls.nextFrameNumber!);
     }
-    return 'Meter only · roll ${roll.number} is in the ${roll.bodyName}';
+    final loaded = _rolls.loaded;
+    if (loaded.isEmpty) return formatLabel;
+    if (loaded.length > 1) return 'Meter only · no roll in this camera';
+    final r = loaded.single;
+    return 'Meter only · roll ${r.number} is in the ${r.bodyName}';
   }
 
   /// Aperture scale labelled "f/5.6" for display, rebuilt whenever the
@@ -298,7 +303,7 @@ class _MeterScreenState extends State<MeterScreen> {
     final before = _gear.body?.id;
     if (await _gear.cycleBody()) {
       widget.haptics.tick(strong: false);
-      if (_gear.body?.id != before) widget.onBodyCycled?.call();
+      if (_gear.body?.id != before) widget.onBodyCycled?.call(before);
     } else {
       widget.onOpenLibrary?.call();
     }

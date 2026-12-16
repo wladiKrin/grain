@@ -90,7 +90,7 @@ void main() {
           haptics: haptics,
           onOpenLensPicker: () => pickerOpened++,
           onOpenLibrary: () => libraryOpened++,
-          onBodyCycled: () => bodyCycled++,
+          onBodyCycled: (_) => bodyCycled++,
         ),
       ),
     );

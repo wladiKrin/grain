@@ -278,6 +278,38 @@ void main() {
     await settle(t);
   });
 
+  testWidgets('a roll in each camera: picking the camera switches the roll', (
+    t,
+  ) async {
+    final fm2 = libBody('nikon-fm2');
+    await t.runAsync(() => gear.selectBody(a1));
+    await pumpApp(t);
+    await startRoll(t, a1, number: 1, push: 0);
+    await t.pump();
+    await t.tap(find.text('Log frame 1'));
+    await settle(t);
+    await t.runAsync(() => gear.selectBody(ae1));
+    await t.pump();
+    await startRoll(t, ae1, number: 1, push: 0);
+    await t.pump();
+    expect(rolls.loaded, hasLength(2));
+    expect(find.text('Log frame 1'), findsOneWidget);
+    await t.tap(find.text('Log frame 1'));
+    await settle(t);
+    await t.runAsync(() => gear.selectBody(a1));
+    await t.pump();
+    expect(find.text('Log frame 2'), findsOneWidget);
+    await t.tap(find.text('Log frame 2'));
+    await settle(t);
+    expect(rolls.activeFrames.map((f) => f.label), ['1', '2']);
+    expect(rolls.active!.bodyId, a1.id);
+    await t.runAsync(() => gear.selectBody(fm2));
+    await t.pump();
+    expect(find.text('Meter only · no roll in this camera'), findsOneWidget);
+    expect(find.text('Save reading'), findsOneWidget);
+    await settle(t);
+  });
+
   testWidgets('ISO marker shows when the ISO differs from the roll', (t) async {
     await t.runAsync(() => gear.selectBody(a1));
     await pumpApp(t);
