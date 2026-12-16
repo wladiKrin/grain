@@ -29,10 +29,6 @@ class QuickLogTextTest {
         assertEquals("Roll 3 · next 13/10", QuickLogText.title(roll, "13", null))
     }
 
-    @Test fun privateDetails() {
-        assertEquals("Velvia 50 · Pentax 67", QuickLogText.details(roll))
-    }
-
     @Test fun widgetStatus() {
         val last = QuickLogStore.Last("q", "7", 0L)
         assertEquals("Frame 7 logged 14:32", QuickLogText.status(roll, last to "14:32"))

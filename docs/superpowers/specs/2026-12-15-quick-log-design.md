@@ -210,6 +210,13 @@ location on and a location permission), with the brief "Getting location"
 notification; the "Location for lock-screen logs" setting is gone. The app
 icon's Log frame shortcut fetches directly, as its own screen is in view.
 
+**Also from the device test:** with "hide sensitive content" on the lock
+screen, Android shows a private notification's public version there
+without buttons. The Shooting notification is therefore public and holds
+only what may be seen locked (roll number, count, settings); the film and
+camera are no longer in it, unlocked either. The widgets still show the
+film.
+
 ## Spike first
 
 Before building the rest, test on the user's phone which taps (notification

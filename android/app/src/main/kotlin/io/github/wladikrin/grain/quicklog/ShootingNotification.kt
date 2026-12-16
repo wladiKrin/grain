@@ -50,7 +50,10 @@ object ShootingNotification {
             if (v.canUndo) add(action(context, "Undo", QuickLogReceiver.UNDO))
             add(action(context, "Stop", QuickLogReceiver.STOP))
         }
-        fun builder() = Notification.Builder(context, CHANNEL)
+        // Public, so its buttons work on the lock screen even with "hide sensitive content" (Android
+        // draws a private notification's public version there without buttons); it holds nothing
+        // private: no film, camera or place.
+        val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_quicklog)
             .setContentTitle(title)
             .setContentText(text)
@@ -60,16 +63,10 @@ object ShootingNotification {
             .setCategory(Notification.CATEGORY_STATUS)
             .setContentIntent(openApp(context))
             .setDeleteIntent(QuickLogReceiver.pending(context, QuickLogReceiver.DISMISSED))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .also { b -> actions.forEach { b.addAction(it) } }
-        val public = builder().build()
-        nm.notify(
-            ID,
-            builder()
-                .setSubText(QuickLogText.details(roll))
-                .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setPublicVersion(public)
-                .build(),
-        )
+            .build()
+        nm.notify(ID, notification)
     }
 
     private fun allowed(context: Context): Boolean =

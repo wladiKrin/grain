@@ -19,9 +19,6 @@ object QuickLogText {
     fun text(roll: RollInfo, next: String, n: Next, last: Pair<QuickLogStore.Last, String>?): String =
         if (last != null) "Next ${count(roll, next)} · ${settings(n)}" else settings(n)
 
-    /** Film and camera: kept off the lock screen. */
-    fun details(roll: RollInfo): String = "${roll.film} · ${roll.camera}"
-
     fun count(roll: RollInfo, next: String): String = "$next/${roll.size}"
 
     fun rollTitle(roll: RollInfo): String = "Roll ${roll.number} · ${roll.film}"
