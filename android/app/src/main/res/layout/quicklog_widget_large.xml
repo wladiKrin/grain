@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick log, large: roll, lens, aperture and shutter steppers, Log, status and Undo. The
-     steppers and Log share the height the widget is given. -->
+<!-- Quick log, large: roll, lens, aperture and shutter steppers, Log, status and Undo. Spare
+     height goes into the gaps between the rows. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ql_root"
     android:layout_width="match_parent"
@@ -95,12 +95,16 @@
             </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
+        <!-- Spare height goes into the gaps, not the buttons (RemoteViews allows no plain View). -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:minHeight="52dp"
-            android:layout_marginTop="10dp"
+            android:minHeight="8dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -188,13 +192,16 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/ql_log"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:minHeight="52dp"
-            android:layout_marginTop="10dp"
+            android:minHeight="8dp"/>
+
+        <TextView
+            android:id="@+id/ql_log"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
             android:background="@drawable/ql_button"
             android:gravity="center"
             android:text="Log frame 7"
