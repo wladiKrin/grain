@@ -104,8 +104,10 @@ chosen camera really holds another loaded roll.
 - The mirror describes the current roll.
 - Shooting (the notification) follows the current roll. When the current roll
   changes to another loaded roll, Shooting moves to it.
-- Shooting turns off when there is no current roll, or when its roll is
-  finished or deleted.
+- Shooting turns off when its roll is finished or deleted. With no roll in
+  the selected camera it stays with its roll and the notification waits, so
+  "Continue roll N in the <camera>" brings it back. (Changed after review:
+  clearing it there lost Shooting on every continue.)
 - The native side is unchanged: the notification already says "Roll N". Undo
   and steps are already tied to the mirror's roll id.
 

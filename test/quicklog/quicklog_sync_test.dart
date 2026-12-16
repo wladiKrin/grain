@@ -170,12 +170,18 @@ void main() {
     expect(settings.shootingRollId, a.id);
     expect((channel.mirrors.last['roll']! as Map)['id'], a.id);
     expect(channel.mirrors.last['shooting'], isTrue);
-    // A camera without a roll: nothing to log to, Shooting ends.
+    // A camera without a roll: nothing to log to, the notification goes,
+    // but Shooting stays with the roll (it may be continued there).
     rolls.selectCamera('nikon-fm2');
     await pumpEventQueue();
-    expect(settings.shootingRollId, isNull);
+    expect(settings.shootingRollId, a.id);
     expect(channel.mirrors.last['roll'], isNull);
     expect(channel.mirrors.last['shooting'], isFalse);
+    await rolls.continueRoll(a.id, libBody('nikon-fm2'));
+    await pumpEventQueue();
+    expect(settings.shootingRollId, a.id);
+    expect((channel.mirrors.last['roll']! as Map)['id'], a.id);
+    expect(channel.mirrors.last['shooting'], isTrue);
   });
 
   test(

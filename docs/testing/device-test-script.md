@@ -344,7 +344,7 @@ the app". "App closed" means swiped away from Recents.
 | 7b.15 | App closed, phone unlocked: Log from the notification; then the same with Save location off | First: a brief "Getting location" notification and the frame has a location. Second: no such notification, no location, and no "No location" mark unless other frames have one | |
 | 7b.16 | Finish the roll in the app | The notification goes; the widgets and tile say "No roll loaded" and a tap opens the app | |
 | 7b.17 | Reboot with Shooting on; open the app | No notification after the reboot until the app is opened; then it is back | |
-| 7b.18 | Two loaded rolls (7.23e). Shooting on for one; in the app pick the other roll's camera | The notification now says the other roll's number and logs to it; picking a camera without a roll ends the notification | |
+| 7b.18 | Two loaded rolls (7.23e). Shooting on for one; in the app pick the other roll's camera | The notification now says the other roll's number and logs to it; picking a camera without a roll hides it, and picking a roll's camera again (or continuing the roll there) brings it back | |
 
 ## 8. Export roll, export/import everything, auto-backup restore
 

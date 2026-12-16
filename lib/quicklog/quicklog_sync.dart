@@ -79,12 +79,15 @@ class QuickLogSync {
     final roll = _rolls.active;
     final shooting = _settings.shootingRollId;
     if (shooting != null && shooting != roll?.id) {
-      // Another loaded roll became current: Shooting moves to it. Finished,
-      // deleted, or no roll in the camera: the notification goes. The
-      // settings listener writes the mirror.
-      final moves = roll != null && _rolls.loaded.any((r) => r.id == shooting);
-      unawaited(_settings.setShootingRollId(moves ? roll.id : null));
-      return;
+      final loaded = _rolls.loaded.any((r) => r.id == shooting);
+      // Finished or deleted: Shooting ends. Another loaded roll became
+      // current: Shooting moves to it. The settings listener writes the
+      // mirror. With no roll in the camera Shooting stays with its roll (the
+      // roll may be continued there); the notification waits meanwhile.
+      if (!loaded || roll != null) {
+        unawaited(_settings.setShootingRollId(loaded ? roll!.id : null));
+        return;
+      }
     }
     final body = roll?.bodyId == null ? null : _gear.bodyById(roll!.bodyId!);
     final favourites = body == null
