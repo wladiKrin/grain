@@ -37,6 +37,8 @@ data class Mirror(
     val next: Next,
     val shutters: List<Step>,
     val lenses: List<LensScale>,
+    /** The apertures without a known lens: the app's third-stop scale. */
+    val apertures: List<Step> = emptyList(),
 )
 
 /** A queue entry for the app to apply (lib/quicklog/queue.dart). */
@@ -118,7 +120,7 @@ object QuickLogCore {
         lastQuickId != null && lastQuickId == lastFrameId(m, ops)
 
     fun stepAperture(m: Mirror, n: Next, dir: Int): Next {
-        val steps = lensOf(m, n)?.apertures ?: return n
+        val steps = lensOf(m, n)?.apertures ?: m.apertures
         val s = step(steps, n.aperture, dir) ?: return n
         return n.copy(aperture = s.value, apertureLabel = s.label)
     }

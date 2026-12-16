@@ -124,6 +124,13 @@ class QuickLogCoreTest {
         assertFalse(QuickLogCore.canUndo(mirror, ops, "f6"))
     }
 
+    @Test fun apertureWithoutALensStepsTheMirrorScale() {
+        val noLens = mirror.copy(apertures = listOf(Step("f/5.6", 5.6), Step("f/8", 8.0), Step("f/11", 11.0)))
+        val n = next.copy(lensId = null, aperture = 8.0, apertureLabel = "f/8")
+        assertEquals(11.0, QuickLogCore.stepAperture(noLens, n, 1).aperture)
+        assertEquals("f/5.6", QuickLogCore.stepAperture(noLens, n, -1).apertureLabel)
+    }
+
     @Test fun anAddTheAppAlreadySavedIsNotCountedTwice() {
         // The app saved f7 and wrote the mirror (next 8, last f7) before acking the queue.
         val ahead = mirror.copy(roll = roll.copy(nextNumber = 8, lastFrameId = "f7"))

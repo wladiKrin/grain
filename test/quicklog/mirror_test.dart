@@ -108,6 +108,14 @@ void main() {
     expect(step['value'], 1.8);
   });
 
+  test('apertures without a lens are the app\'s third-stop scale', () {
+    final m = build(r: roll());
+    final a = labels(m['apertures']);
+    expect(a, contains('f/8'));
+    expect(a, contains('f/9'));
+    expect(((m['apertures']! as List).first as Map).keys, ['label', 'value']);
+  });
+
   test('a non-favourite lens in next comes first', () {
     final fs = [
       withLens(frames([1]).single, f135),

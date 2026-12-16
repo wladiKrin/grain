@@ -7,7 +7,7 @@ import 'next_settings.dart';
 
 /// The active roll as the native quick-log side reads it (version 1): the
 /// next number, the next settings and the values the widget's steppers may
-/// take. The native side never computes gear scales itself.
+/// take (`apertures`: the scale without a known lens). The native side never computes gear scales itself.
 Map<String, Object?> buildMirror({
   required Roll? roll,
   required List<Frame> frames,
@@ -24,6 +24,7 @@ Map<String, Object?> buildMirror({
       'roll': null,
       ...flags,
       'next': const NextSettings().toJson(),
+      'apertures': const [],
       'shutters': const [],
       'lenses': const [],
     };
@@ -52,6 +53,10 @@ Map<String, Object?> buildMirror({
     },
     ...flags,
     'next': next.toJson(),
+    'apertures': [
+      for (final a in scalesFor(GearSetup(body: body)).apertures)
+        {'label': 'f/${a.label}', 'value': nominalValue(a.label)},
+    ],
     'shutters': [
       for (final s in shutters)
         {'label': s.label, 'seconds': nominalValue(s.label)},

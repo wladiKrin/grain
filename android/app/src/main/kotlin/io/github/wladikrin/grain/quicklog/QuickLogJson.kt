@@ -25,6 +25,9 @@ object QuickLogJson {
                         it.getInt("size"), it.getInt("nextNumber"), it.getInt("iso"), str(it, "lastFrameId"),
                     )
                 },
+                apertures = o.optJSONArray("apertures")
+                    ?.let { a -> steps(a) { Step(it.getString("label"), it.getDouble("value")) } }
+                    ?: emptyList(),
                 saveLocation = o.getBoolean("saveLocation"),
                 shooting = o.getBoolean("shooting"),
                 next = next.copy(apertureLabel = apertureLabel(next, lenses)),

@@ -13,6 +13,7 @@ class QuickLogJsonTest {
          "saveLocation":true,"shooting":false,
          "next":{"aperture":8.0,"shutter":"1/125","exposureTime":0.008,"lensId":"l105",
                  "lensMake":"Pentax","lensName":"SMC 105mm f/2.4","focal":105.0},
+         "apertures":[{"label":"f/8","value":8.0}],
          "shutters":[{"label":"1/60","seconds":0.016666666666666666},{"label":"1/125","seconds":0.008}],
          "lenses":[{"id":"l105","make":"Pentax","name":"SMC 105mm f/2.4","focal":105.0,
                     "apertures":[{"label":"f/2.4","value":2.4},{"label":"f/8","value":8.0}]}]}
@@ -25,6 +26,7 @@ class QuickLogJsonTest {
         assertEquals(false, m.shooting)
         assertEquals(Next(8.0, "f/8", "1/125", 0.008, "l105", "Pentax", "SMC 105mm f/2.4", 105.0), m.next)
         assertEquals(listOf(Step("1/60", 1 / 60.0), Step("1/125", 0.008)), m.shutters)
+        assertEquals(listOf(Step("f/8", 8.0)), m.apertures)
         assertEquals("l105", m.lenses.single().id)
         assertEquals(Step("f/2.4", 2.4), m.lenses.single().apertures.first())
     }
@@ -36,6 +38,7 @@ class QuickLogJsonTest {
                "lensName":null,"focal":null},"shutters":[],"lenses":[]}""",
         )!!
         assertNull(m.roll)
+        assertEquals(emptyList<Step>(), m.apertures)
         assertEquals(Next(null, null, null, null, null, null, null, null), m.next)
     }
 

@@ -52,7 +52,6 @@ object LogWidgets {
         }
         rv.setViewVisibility(R.id.ql_content, View.VISIBLE)
         rv.setViewVisibility(R.id.ql_no_roll, View.GONE)
-        rv.setOnClickPendingIntent(R.id.ql_header, open)
         rv.setOnClickPendingIntent(R.id.ql_log, QuickLogReceiver.pending(context, QuickLogReceiver.LOG))
         if (!large) {
             rv.setTextViewText(R.id.ql_roll, QuickLogText.compactTitle(roll, next))

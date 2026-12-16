@@ -40,7 +40,7 @@
                 android:ellipsize="end"
                 android:text="Roll 3 · next 7"
                 android:textColor="@color/ql_ink"
-                android:textSize="15sp"
+                android:textSize="19sp"
                 android:textStyle="bold"/>
 
             <TextView
@@ -49,23 +49,24 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:ellipsize="end"
+                android:layout_marginTop="2dp"
                 android:text="f/8 · 1/125 · 105mm"
                 android:textColor="@color/ql_secondary"
-                android:textSize="13sp"/>
+                android:textSize="16sp"/>
         </LinearLayout>
 
         <TextView
             android:id="@+id/ql_log"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="56dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/ql_button"
             android:gravity="center"
-            android:paddingStart="22dp"
-            android:paddingEnd="22dp"
+            android:paddingStart="26dp"
+            android:paddingEnd="26dp"
             android:text="Log"
             android:textColor="@color/ql_on_accent"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:textStyle="bold"/>
     </LinearLayout>
 </FrameLayout>
