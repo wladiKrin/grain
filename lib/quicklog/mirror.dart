@@ -7,12 +7,15 @@ import 'next_settings.dart';
 
 /// The active roll as the native quick-log side reads it (version 1): the
 /// next number, the next settings and the values the widget's steppers may
-/// take (`apertures`: the scale without a known lens). The native side never computes gear scales itself.
+/// take (`apertures`: the scale without a known lens). [cycleLenses]: what
+/// the widget's lens button cycles, the favourites when not given; the first
+/// frame's lens comes from [favouriteLenses] alone. The native side never computes gear scales itself.
 Map<String, Object?> buildMirror({
   required Roll? roll,
   required List<Frame> frames,
   required Body? body,
   required List<Lens> favouriteLenses,
+  List<Lens>? cycleLenses,
   required bool saveLocation,
   required bool shooting,
   Lens? Function(String id)? lensById,
@@ -30,11 +33,11 @@ Map<String, Object?> buildMirror({
     };
   }
   final next = baselineFor(frames, favouriteLenses: favouriteLenses);
-  final nextLens = _known(next.lensId, favouriteLenses, lensById);
+  final cycle = cycleLenses ?? favouriteLenses;
+  final nextLens = _known(next.lensId, cycle, lensById);
   final lenses = [
-    if (nextLens != null && !favouriteLenses.any((l) => l.id == nextLens.id))
-      nextLens,
-    ...favouriteLenses,
+    if (nextLens != null && !cycle.any((l) => l.id == nextLens.id)) nextLens,
+    ...cycle,
   ];
   final shutters = (scalesFor(
     GearSetup(body: body),

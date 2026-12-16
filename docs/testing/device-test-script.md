@@ -329,7 +329,7 @@ the app". "App closed" means swiped away from Recents.
 | 7b.6 | Stop in the notification, app closed; open the app | The notification goes at once; the roll's Shooting switch is off; the frames from 7b.4 (minus the undone one) are in the roll with the right numbers | |
 | 7b.7 | App open on the roll screen, pull down the shade and Log | The frame appears in the roll at once, once | |
 | 7b.8 | Add both widgets ("Grain: log frame" and "… with settings"), light and dark mode | Paper or dark ground as the app; roll, next frame, settings; the large one has lens, steppers, Log and status | |
-| 7b.9 | Large widget: step the aperture down and up to both ends; step the shutter; tap the lens chip through every favourite | One value per tap in the camera's steps; stops at the lens's and body's limits; a lens change keeps the aperture inside the new lens's range | |
+| 7b.9 | Large widget: step the aperture down and up to both ends; step the shutter; tap the lens chip through every favourite (with none: every lens for the camera); without a lens, step the aperture | One value per tap in the camera's steps; stops at the lens's and body's limits; without a lens, third stops; a lens change keeps the aperture inside the new lens's range | |
 | 7b.10 | Large widget: Log, then open the app | The frame has the stepped settings; the widget's status shows "Frame X logged"; Undo works until something else is logged | |
 | 7b.11 | In the app log a frame with the meter, look at the widget | Undo is gone; the settings are the meter frame's | |
 | 7b.12 | Add the Quick Settings tile; tap it unlocked and on the lock screen | Each tap logs (subtitle "Frame X logged"); from the lock screen without unlocking | |

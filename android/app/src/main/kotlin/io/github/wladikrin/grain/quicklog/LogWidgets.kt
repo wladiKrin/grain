@@ -73,7 +73,7 @@ object LogWidgets {
         } else {
             rv.setViewVisibility(R.id.ql_lens, View.VISIBLE)
             rv.setTextViewText(R.id.ql_lens, (v.next.lensName ?: "No lens") + "  ↻")
-            rv.setContentDescription(R.id.ql_lens, "Lens ${v.next.lensName ?: "none"}, tap for the next favourite")
+            rv.setContentDescription(R.id.ql_lens, "Lens ${v.next.lensName ?: "none"}, tap for the next lens")
             rv.setOnClickPendingIntent(R.id.ql_lens, step(context, "lens", 1))
         }
         rv.setOnClickPendingIntent(R.id.ql_a_down, step(context, "aperture", -1))

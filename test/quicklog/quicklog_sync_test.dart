@@ -202,4 +202,20 @@ void main() {
     final lenses = channel.mirrors.last['lenses']! as List;
     expect((lenses.first as Map)['id'], lens.id);
   });
+
+  test(
+    'without favourites the mirror lists every lens for the camera',
+    () async {
+      await start();
+      sync.start();
+      await pumpEventQueue();
+      final ids = [
+        for (final l in channel.mirrors.last['lenses']! as List)
+          (l as Map)['id'],
+      ];
+      expect(ids, [for (final l in gear.lensesFor(body.mount)) l.id]);
+      // The first frame's lens stays the app's choice, not the first listed.
+      expect((channel.mirrors.last['next']! as Map)['lensId'], isNull);
+    },
+  );
 }

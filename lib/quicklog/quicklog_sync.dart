@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../gear/gear_controller.dart';
+import '../gear/model.dart';
 import '../rolls/roll_controller.dart';
 import '../settings/settings.dart';
 import 'mirror.dart';
@@ -84,13 +85,18 @@ class QuickLogSync {
       return;
     }
     final body = roll?.bodyId == null ? null : _gear.bodyById(roll!.bodyId!);
+    final favourites = body == null
+        ? const <Lens>[]
+        : _gear.favoriteLensesFor(body.mount);
     final m = buildMirror(
       roll: roll,
       frames: _rolls.activeFrames,
       body: body,
-      favouriteLenses: body == null
-          ? const []
-          : _gear.favoriteLensesFor(body.mount),
+      favouriteLenses: favourites,
+      // No favourites: the widget cycles every lens for the camera.
+      cycleLenses: favourites.isEmpty && body != null
+          ? _gear.lensesFor(body.mount)
+          : favourites,
       saveLocation: _settings.location,
       shooting: roll != null && shooting == roll.id,
       lensById: _gear.lensById,

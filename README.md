@@ -79,7 +79,8 @@ settings) in one tap, without opening the meter.
   with **Log** and **Undo**, also on the lock screen (which shows the frame
   count and settings, never the film or a place).
 - **Home-screen widgets:** a small one with Log, and a larger one that also
-  cycles your favourite lenses and steps aperture and shutter in your camera's
+  cycles your favourite lenses (all the camera's lenses when none is a
+  favourite) and steps aperture and shutter in your camera's
   own steps.
 - **Quick Settings tile** and a **Log frame** shortcut on the app icon.
 - With Save location on, a frame logged this way gets its location in a short
