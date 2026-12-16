@@ -155,9 +155,9 @@ bool _sameRoll((Roll, List<Frame>) a, (Roll, List<Frame>) b) {
 /// Same id and the same content (after [profileIds] remapping; see
 /// [_sameRoll]) → skipped. Same id, different content → stored as a copy
 /// with new ids for the record (and a roll's frames), unless an earlier
-/// import already stored such a copy (then skipped). New id → added. At most
-/// one roll is active afterwards: an imported active roll is stored finished
-/// when another is active.
+/// import already stored such a copy (then skipped). New id → added. A
+/// camera holds at most one loaded (active) roll afterwards: an imported one
+/// is stored finished when its camera already holds one.
 ///
 /// [localSnapshots] has an entry for each snapshot name that has a file here:
 /// true when its bytes equal the backup's, false otherwise. A snapshot whose
@@ -191,7 +191,11 @@ MergePlan planMerge({
   final readingsByKey = <String, SavedReading>{
     for (final r in localReadings) _readingKey(r): r,
   };
-  var activeHere = localRolls.any((r) => r.$1.isActive);
+  // Cameras holding a loaded roll ("no camera" is one too).
+  final loaded = {
+    for (final r in localRolls)
+      if (r.$1.isActive) r.$1.bodyId,
+  };
 
   String? body(String? id) => id == null ? null : profileIds['body:$id'] ?? id;
   Exposure lens(Exposure e) => e.lensId == null
@@ -261,16 +265,12 @@ MergePlan planMerge({
         f.copyWith(id: fid, rollId: id, snapshot: () => snapshot(f.snapshot)),
       );
     }
-    if (out.isActive) {
-      if (activeHere) {
-        out = out.copyWith(
-          status: RollStatus.finished,
-          finishedAt: () => finishTimeFor(out, outFrames),
-        );
-        deactivated++;
-      } else {
-        activeHere = true;
-      }
+    if (out.isActive && !loaded.add(out.bodyId)) {
+      out = out.copyWith(
+        status: RollStatus.finished,
+        finishedAt: () => finishTimeFor(out, outFrames),
+      );
+      deactivated++;
     }
     copy ? rollsCopied++ : rollsAdded++;
     rolls.add((out, outFrames));

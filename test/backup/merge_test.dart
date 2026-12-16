@@ -181,7 +181,22 @@ void main() {
     expect(p.rolls.single.$2.single.rollId, 'r2');
   });
 
-  test('imported active roll becomes finished when one is active here', () {
+  test('imported loaded rolls in other cameras stay loaded', () {
+    final p = plan(
+      localRolls: [(roll('r1', status: RollStatus.active), <Frame>[])],
+      rolls: [
+        (
+          roll('r2', status: RollStatus.active, bodyId: 'canon-ae1'),
+          <Frame>[],
+        ),
+        (roll('r3', status: RollStatus.active, bodyId: null), <Frame>[]),
+      ],
+    );
+    expect(p.rolls.every((r) => r.$1.isActive), isTrue);
+    expect(p.report.rollsDeactivated, 0);
+  });
+
+  test('imported loaded roll becomes finished when its camera holds one here', () {
     final last = t0.add(const Duration(minutes: 1));
     final p = plan(
       localRolls: [(roll('r1', status: RollStatus.active), <Frame>[])],
@@ -199,7 +214,7 @@ void main() {
     expect(p.report.rollsAdded, 1);
   });
 
-  test('with no active roll here only one imported roll stays active', () {
+  test('with no loaded roll here one imported roll per camera stays loaded', () {
     final p = plan(
       rolls: [
         (roll('r1', status: RollStatus.active), <Frame>[]),

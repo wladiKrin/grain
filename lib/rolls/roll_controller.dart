@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../backup/merge.dart';
+import '../gear/gear_controller.dart';
 import '../gear/model.dart';
 import '../quicklog/queue.dart';
 import '../settings/settings.dart';
@@ -70,6 +71,13 @@ class RollController extends ChangeNotifier {
 
   SnapshotStore get snapshots => _snapshots;
 
+  /// The camera selected on the meter (null: no camera), once one was
+  /// selected or a roll put in one; until then the newest loaded roll is
+  /// current.
+  String? _cameraId;
+  bool _cameraKnown = false;
+  GearController? _gear;
+
   DateTime _now() => ids.atSecond(_clock());
 
   /// Runs [action] after every earlier write; a failure does not block later
@@ -86,30 +94,81 @@ class RollController extends ChangeNotifier {
     _rolls = rolls;
     _readings = readings;
     _frames.clear();
-    final a = active;
-    if (a != null) _frames[a.id] = await _enqueue(() => _repo.frames(a.id));
+    for (final r in loaded) {
+      _frames[r.id] = await _enqueue(() => _repo.frames(r.id));
+    }
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _gear?.removeListener(_gearChanged);
+    super.dispose();
   }
 
   // ---- rolls -------------------------------------------------------------
 
-  Roll? get active {
+  /// Keeps the selected camera in step with [gear]'s body.
+  void followGear(GearController gear) {
+    if (identical(_gear, gear)) return;
+    _gear?.removeListener(_gearChanged);
+    _gear = gear..addListener(_gearChanged);
+    _gearChanged();
+  }
+
+  void _gearChanged() => selectCamera(_gear!.body?.id);
+
+  /// Makes the roll loaded in camera [bodyId] (null: no camera) current.
+  void selectCamera(String? bodyId) {
+    if (_cameraKnown && _cameraId == bodyId) return;
+    _cameraId = bodyId;
+    _cameraKnown = true;
+    notifyListeners();
+  }
+
+  /// Loaded rolls: in a camera, at most one each ("no camera" counts as one).
+  List<Roll> get loaded => [
+    for (final r in _rolls)
+      if (r.isActive) r,
+  ];
+
+  /// The roll loaded in camera [bodyId] (null: no camera).
+  Roll? loadedIn(String? bodyId) {
     for (final r in _rolls) {
-      if (r.isActive) return r;
+      if (r.isActive && r.bodyId == bodyId) return r;
     }
     return null;
   }
+
+  /// The current roll: the one loaded in the selected camera, which the
+  /// meter and quick log log to.
+  Roll? get active {
+    if (_cameraKnown) return loadedIn(_cameraId);
+    Roll? newest;
+    for (final r in loaded) {
+      if (newest == null || _newer(r, newest)) newest = r;
+    }
+    return newest;
+  }
+
+  static bool _newer(Roll a, Roll b) =>
+      a.startedAt.isAfter(b.startedAt) ||
+      (a.startedAt == b.startedAt && a.number > b.number);
 
   List<Frame> get activeFrames {
     final a = active;
     return a == null ? const [] : List.unmodifiable(_frames[a.id] ?? const []);
   }
 
-  /// Active first, then `startedAt` descending.
+  /// The current roll first, then the other loaded ones, then the finished;
+  /// each by `startedAt` descending.
   List<Roll> get rolls {
+    final current = active?.id;
+    int rank(Roll r) => r.id == current ? 0 : (r.isActive ? 1 : 2);
     final l = [..._rolls];
     l.sort((a, b) {
-      if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
+      final k = rank(a).compareTo(rank(b));
+      if (k != 0) return k;
       final c = b.startedAt.compareTo(a.startedAt);
       return c != 0 ? c : b.number.compareTo(a.number);
     });
@@ -122,11 +181,7 @@ class RollController extends ChangeNotifier {
   Roll? get latest {
     Roll? best;
     for (final r in _rolls) {
-      if (best == null ||
-          r.startedAt.isAfter(best.startedAt) ||
-          (r.startedAt == best.startedAt && r.number > best.number)) {
-        best = r;
-      }
+      if (best == null || _newer(r, best)) best = r;
     }
     return best;
   }
@@ -147,7 +202,33 @@ class RollController extends ChangeNotifier {
     return a == null || n == null ? 0 : numbering.overrun(a, n);
   }
 
+  /// Whether the meter, with [body] selected, logs to the current roll.
   bool logsFor(Body? body) => active != null && active!.bodyId == body?.id;
+
+  /// Without a gear selection to follow, the camera a roll was just put in
+  /// is selected; with one, the gear's choice stands.
+  void _putIn(String? bodyId) {
+    if (_gear != null) return;
+    _cameraId = bodyId;
+    _cameraKnown = true;
+  }
+
+  /// [r] with the roll loaded in [bodyId] before it finished: a camera
+  /// holds one roll. Null when that camera holds none (or [r] itself).
+  Roll? _displaced(String? bodyId, String keepId, DateTime now) {
+    final there = loadedIn(bodyId);
+    if (there == null || there.id == keepId) return null;
+    return there.copyWith(
+      status: RollStatus.finished,
+      finishedAt: () => now,
+      updatedAt: now,
+    );
+  }
+
+  void _replaceRolls(Iterable<Roll> changed) {
+    final byId = {for (final r in changed) r.id: r};
+    _rolls = [for (final r in _rolls) byId[r.id] ?? r];
+  }
 
   Future<Roll> startRoll({
     required String filmStock,
@@ -162,12 +243,7 @@ class RollController extends ChangeNotifier {
     int? latitudeOverHalves,
   }) {
     final now = _now();
-    final previous = active;
-    final finished = previous?.copyWith(
-      status: RollStatus.finished,
-      finishedAt: () => now,
-      updatedAt: now,
-    );
+    final finished = _displaced(body?.id, '', now);
     var number = 0;
     for (final r in _rolls) {
       if (r.number > number) number = r.number;
@@ -192,12 +268,10 @@ class RollController extends ChangeNotifier {
       startedAt: now,
       updatedAt: now,
     );
-    _rolls = [
-      for (final r in _rolls)
-        if (finished != null && r.id == finished.id) finished else r,
-      roll,
-    ];
+    _replaceRolls([?finished]);
+    _rolls = [..._rolls, roll];
     _frames[roll.id] = [];
+    _putIn(roll.bodyId);
     notifyListeners();
     return _enqueue(() async {
       await _repo.transaction(() async {
@@ -211,10 +285,17 @@ class RollController extends ChangeNotifier {
   /// Saves an edit of roll [r]. A changed camera is a correction: the frames
   /// that were on the roll's old camera move to the new one with it; frames
   /// shot with another camera stay as they are.
+  /// A loaded roll moved to a camera that holds another finishes that one.
   Future<void> updateRoll(Roll r) {
     final old = _rolls.where((x) => x.id == r.id).firstOrNull;
     if (old == null || old.bodyId == r.bodyId) return _saveRoll(r);
-    return _withFrames(r.id, () {
+    return _withFrames(r.id, () async {
+      final live = _rolls.where((x) => x.id == r.id).firstOrNull;
+      final displaced = live != null && live.isActive
+          ? _displaced(r.bodyId, r.id, _now())
+          : null;
+      _replaceRolls([?displaced]);
+      if (live?.id == active?.id) _putIn(r.bodyId);
       final u = _saveRollInMemory(r);
       final next = [
         for (final f in _frames[r.id]!)
@@ -223,7 +304,7 @@ class RollController extends ChangeNotifier {
           else
             f,
       ];
-      return _apply(r.id, next, roll: u);
+      await _apply(r.id, next, rolls: [?displaced, u]);
     });
   }
 
@@ -244,15 +325,49 @@ class RollController extends ChangeNotifier {
 
   /// Continues roll [id] in [body] from its next frame: the next frames log
   /// there, frames already logged keep their camera.
+  /// A roll loaded in [body] before finishes; the meter switches to [id].
   Future<void> continueRoll(String id, Body body) {
     final r = _rolls.firstWhere((x) => x.id == id);
-    return _saveRoll(
+    final displaced = _displaced(body.id, id, _now());
+    _replaceRolls([?displaced]);
+    final u = _saveRollInMemory(
       r.copyWith(
         bodyId: () => body.id,
         bodyMake: body.make,
         bodyModel: body.model,
       ),
     );
+    _putIn(body.id);
+    notifyListeners();
+    return _saveRolls([?displaced, u]);
+  }
+
+  Future<void> _saveRolls(List<Roll> rolls) => _enqueue(
+    () => _repo.transaction(() async {
+      for (final r in rolls) {
+        await _repo.saveRoll(r);
+      }
+    }),
+  );
+
+  /// Loads finished roll [id] again, in its camera, which it becomes the
+  /// current roll of; a roll loaded there finishes.
+  Future<void> reopenRoll(String id) {
+    final r = _rolls.where((x) => x.id == id).firstOrNull;
+    if (r == null || r.isActive) return Future.value();
+    final now = _now();
+    final displaced = _displaced(r.bodyId, id, now);
+    final u = r.copyWith(
+      status: RollStatus.active,
+      finishedAt: () => null,
+      updatedAt: now,
+    );
+    _replaceRolls([?displaced, u]);
+    _putIn(r.bodyId);
+    notifyListeners();
+    final saved = _saveRolls([?displaced, u]);
+    if (_frames.containsKey(id)) return saved;
+    return Future.wait([saved, framesOf(id)]).then((_) {});
   }
 
   Future<void> finishRoll(String id) {
@@ -323,15 +438,15 @@ class RollController extends ChangeNotifier {
   /// the roll and reading lists (records already in memory keep their
   /// in-memory state, see [_mergeStored]; loaded frames stay cached, so a
   /// late snapshot or location for a frame logged just before still lands).
-  /// The plan only holds new records. An imported active roll is stored
-  /// finished if a roll became active here since the plan was made; returns
-  /// how many were.
+  /// The plan only holds new records. A camera holds one loaded roll: an
+  /// imported loaded roll is stored finished if a roll became loaded in its
+  /// camera here since the plan was made; returns how many were.
   Future<int> importRecords(MergePlan plan) async {
-    var activeId = active?.id;
+    final cameras = {for (final r in loaded) r.bodyId};
     var finished = 0;
     final rolls = <(Roll, List<Frame>)>[];
     for (final (r, frames) in plan.rolls) {
-      if (r.isActive && activeId != null && activeId != r.id) {
+      if (r.isActive && !cameras.add(r.bodyId)) {
         finished++;
         rolls.add((
           r.copyWith(
@@ -341,7 +456,6 @@ class RollController extends ChangeNotifier {
           frames,
         ));
       } else {
-        if (r.isActive) activeId = r.id;
         rolls.add((r, frames));
       }
     }
@@ -366,24 +480,26 @@ class RollController extends ChangeNotifier {
     _readings = _mergeStored(_readings, readings, {
       for (final s in plan.readings) s.id,
     }, (s) => s.id);
-    // A roll started here while the import ran can leave two active rolls;
-    // the imported ones are finished (the user's own roll stays).
-    final activeNow = [
-      for (final r in _rolls)
-        if (r.isActive) r,
-    ];
-    if (activeNow.length > 1) {
-      final importedIds = {for (final (r, _) in rolls) r.id};
-      final local = activeNow.where((r) => !importedIds.contains(r.id));
-      var toFinish = activeNow.where((r) => importedIds.contains(r.id));
+    // A roll started here while the import ran can leave two loaded rolls in
+    // a camera; the imported one is finished (the user's own roll stays).
+    final importedIds = {for (final (r, _) in rolls) r.id};
+    final byCamera = <String?, List<Roll>>{};
+    for (final r in loaded) {
+      (byCamera[r.bodyId] ??= []).add(r);
+    }
+    final done = <Roll>[];
+    for (final here in byCamera.values.where((l) => l.length > 1)) {
+      final local = here.where((r) => !importedIds.contains(r.id));
+      final Iterable<Roll> toFinish;
       if (local.isEmpty) {
         // All imported: keep the newest by startedAt.
-        final sorted = [...activeNow]
+        final sorted = [...here]
           ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
         toFinish = sorted.take(sorted.length - 1);
+      } else {
+        toFinish = here.where((r) => importedIds.contains(r.id));
       }
-      final done = <Roll>[];
-      for (final r in toFinish.toList()) {
+      for (final r in toFinish) {
         final frames = <Frame>[
           for (final (ir, f) in rolls)
             if (ir.id == r.id) ...f,
@@ -395,26 +511,14 @@ class RollController extends ChangeNotifier {
           ),
         );
       }
-      final doneIds = {for (final r in done) r.id};
-      _rolls = [
-        for (final r in _rolls)
-          if (doneIds.contains(r.id))
-            done.firstWhere((d) => d.id == r.id)
-          else
-            r,
-      ];
-      finished += done.length;
-      await _enqueue(
-        () => _repo.transaction(() async {
-          for (final r in done) {
-            await _repo.saveRoll(r);
-          }
-        }),
-      );
     }
-    final a = active;
-    if (a != null && !_frames.containsKey(a.id)) {
-      _frames[a.id] = await _loadFrames(a.id);
+    if (done.isNotEmpty) {
+      _replaceRolls(done);
+      finished += done.length;
+      await _saveRolls(done);
+    }
+    for (final r in loaded) {
+      if (!_frames.containsKey(r.id)) _frames[r.id] = await _loadFrames(r.id);
     }
     notifyListeners();
     return finished;
@@ -692,12 +796,12 @@ class RollController extends ChangeNotifier {
   }
 
   /// Swaps in [next] for [rollId] and saves what changed (plus deletions,
-  /// and [roll] in the same transaction).
+  /// and [rolls] in the same transaction).
   Future<void> _apply(
     String rollId,
     List<Frame> next, {
     List<String> deleted = const [],
-    Roll? roll,
+    List<Roll> rolls = const [],
   }) {
     final old = {for (final f in _frames[rollId] ?? <Frame>[]) f.id: f};
     final changed = [
@@ -708,7 +812,9 @@ class RollController extends ChangeNotifier {
     notifyListeners();
     return _enqueue(
       () => _repo.transaction(() async {
-        if (roll != null) await _repo.saveRoll(roll);
+        for (final r in rolls) {
+          await _repo.saveRoll(r);
+        }
         if (deleted.isNotEmpty) await _repo.deleteFrames(deleted);
         if (changed.isNotEmpty) await _repo.saveFrames(changed);
       }),

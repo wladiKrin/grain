@@ -76,7 +76,7 @@ void main() {
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  test('starting a roll numbers it and finishes the active one', () async {
+  test('starting a roll numbers it and finishes the one in its camera', () async {
     final a = await start();
     expect(a.number, 1);
     expect(rolls.active!.id, a.id);
@@ -93,6 +93,151 @@ void main() {
       RollStatus.active,
     ]);
     expect(rolls.latest!.number, 2);
+  });
+
+  group('several loaded rolls', () {
+    final a1 = body('a1', 'A-1');
+    final ae1 = body('ae1', 'AE-1');
+
+    test('a roll in another camera stays loaded', () async {
+      final a = await start(b: a1);
+      final b = await start(b: ae1);
+      expect(rolls.loaded.map((r) => r.id), unorderedEquals([a.id, b.id]));
+      expect(rolls.active!.id, b.id);
+      expect(rolls.loadedIn('a1')!.id, a.id);
+      expect(rolls.loadedIn('ae1')!.id, b.id);
+      expect(rolls.loadedIn(null), isNull);
+      // The meter logs only to the current roll.
+      expect(rolls.logsFor(ae1), isTrue);
+      expect(rolls.logsFor(a1), isFalse);
+    });
+
+    test('a roll without a camera replaces only the one without', () async {
+      final a = await start(b: a1);
+      final none = await rolls.startRoll(
+        filmStock: 'HP5',
+        filmType: FilmType.bwNeg,
+        boxIso: 400,
+        pushThirds: 0,
+        body: null,
+        size: 36,
+        startFrame: StartFrame.one,
+      );
+      expect(rolls.loaded.map((r) => r.id), unorderedEquals([a.id, none.id]));
+      await rolls.startRoll(
+        filmStock: 'HP5',
+        filmType: FilmType.bwNeg,
+        boxIso: 400,
+        pushThirds: 0,
+        body: null,
+        size: 36,
+        startFrame: StartFrame.one,
+      );
+      expect(rolls.loaded, hasLength(2));
+      expect(
+        rolls.rolls.firstWhere((r) => r.id == none.id).status,
+        RollStatus.finished,
+      );
+    });
+
+    test('selecting a camera switches the current roll', () async {
+      final a = await start(b: a1);
+      final b = await start(b: ae1);
+      var notified = 0;
+      rolls.addListener(() => notified++);
+      rolls.selectCamera('a1');
+      expect(rolls.active!.id, a.id);
+      expect(notified, 1);
+      rolls.selectCamera('a1');
+      expect(notified, 1);
+      await rolls.logFrame(e);
+      expect(rolls.activeFrames.single.rollId, a.id);
+      expect(rolls.nextLabel, '2');
+      rolls.selectCamera('ae1');
+      expect(rolls.active!.id, b.id);
+      expect(rolls.activeFrames, isEmpty);
+      expect(rolls.nextLabel, '1');
+      rolls.selectCamera('f1');
+      expect(rolls.active, isNull);
+      expect(rolls.activeFrames, isEmpty);
+    });
+
+    test('the list shows the current roll, then loaded, then finished', () async {
+      final a = await start(b: a1);
+      await rolls.finishRoll(a.id);
+      final b = await start(b: a1);
+      final c = await start(b: ae1);
+      rolls.selectCamera('a1');
+      expect(rolls.rolls.map((r) => r.id), [b.id, c.id, a.id]);
+      rolls.selectCamera('ae1');
+      expect(rolls.rolls.map((r) => r.id), [c.id, b.id, a.id]);
+    });
+
+    test('continuing in a camera finishes the roll that was there', () async {
+      final a = await start(b: a1);
+      final b = await start(b: ae1);
+      await rolls.continueRoll(a.id, ae1);
+      expect(rolls.loaded.map((r) => r.id), [a.id]);
+      expect(rolls.active!.id, a.id);
+      expect(
+        (await repo.rolls()).firstWhere((r) => r.id == b.id).status,
+        RollStatus.finished,
+      );
+    });
+
+    test('a camera edit finishes the roll loaded in the new camera', () async {
+      final a = await start(b: a1);
+      final b = await start(b: ae1);
+      await rolls.updateRoll(
+        rolls.loadedIn('a1')!.copyWith(
+          bodyId: () => 'ae1',
+          bodyMake: 'Canon',
+          bodyModel: 'AE-1',
+        ),
+      );
+      expect(rolls.loaded.map((r) => r.id), [a.id]);
+      expect(
+        (await repo.rolls()).firstWhere((r) => r.id == b.id).status,
+        RollStatus.finished,
+      );
+    });
+
+    test('loading again: back to loaded, the one in its camera finished', () async {
+      final a = await start(b: a1);
+      await rolls.finishRoll(a.id);
+      final b = await start(b: a1);
+      await rolls.reopenRoll(a.id);
+      final again = rolls.rolls.firstWhere((r) => r.id == a.id);
+      expect(again.isActive, isTrue);
+      expect(again.finishedAt, isNull);
+      expect(rolls.active!.id, a.id);
+      expect(
+        rolls.rolls.firstWhere((r) => r.id == b.id).status,
+        RollStatus.finished,
+      );
+      final stored = await repo.rolls();
+      expect(stored.firstWhere((r) => r.id == a.id).isActive, isTrue);
+      expect(stored.firstWhere((r) => r.id == b.id).isActive, isFalse);
+    });
+
+    test('load caches the frames of every loaded roll', () async {
+      final a = await start(b: a1);
+      await rolls.logFrame(e);
+      await start(b: ae1);
+      final fresh = make();
+      await fresh.load();
+      expect(fresh.frameCount(a.id), 1);
+      fresh.selectCamera('a1');
+      expect(fresh.activeFrames, hasLength(1));
+    });
+
+    test('without a selected camera the newest loaded roll is current', () async {
+      await start(b: a1);
+      final b = await start(b: ae1);
+      final fresh = make();
+      await fresh.load();
+      expect(fresh.active!.id, b.id);
+    });
   });
 
   test('logging is instant: memory updates before the first await', () async {
@@ -648,12 +793,42 @@ void main() {
     expect(rolls.readings.map((x) => x.id), ['imported']);
   });
 
-  test('a roll started during an import leaves one active roll', () async {
+  test('an imported loaded roll in another camera stays loaded', () async {
+    final mine = await start();
+    final x = roll(bodyId: 'ae1');
+    final n = await rolls.importRecords(
+      MergePlan(
+        rolls: [(x, const <Frame>[])],
+        readings: const [],
+        snapshots: const {},
+        report: const ImportReport(rollsAdded: 1),
+      ),
+    );
+    expect(n, 0);
+    expect(rolls.loaded.map((r) => r.id), unorderedEquals([mine.id, x.id]));
+  });
+
+  test('an imported loaded roll in a camera holding one is finished', () async {
+    final mine = await start();
+    final n = await rolls.importRecords(
+      MergePlan(
+        rolls: [(roll(bodyId: 'a1'), const <Frame>[])],
+        readings: const [],
+        snapshots: const {},
+        report: const ImportReport(rollsAdded: 1),
+      ),
+    );
+    expect(n, 1);
+    expect(rolls.loaded.map((r) => r.id), [mine.id]);
+  });
+
+  test('a roll started during an import leaves one loaded roll in its '
+      'camera', () async {
     final gated = _GatedRepository();
     repo = gated;
     rolls = make();
     await rolls.load();
-    final x = roll();
+    final x = roll(bodyId: 'a1');
     gated.hold = Completer<void>();
     final import = rolls.importRecords(
       MergePlan(
