@@ -23,6 +23,7 @@ object QuickLogJson {
                     RollInfo(
                         it.getString("id"), it.getInt("number"), it.getString("film"), it.getString("camera"),
                         it.getInt("size"), it.getInt("nextNumber"), it.getInt("iso"), str(it, "lastFrameId"),
+                        it.optInt("frameCount", 0),
                     )
                 },
                 apertures = o.optJSONArray("apertures")

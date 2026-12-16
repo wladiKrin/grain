@@ -74,6 +74,7 @@ void main() {
     final empty = build(r: r00)['roll']! as Map<String, Object?>;
     expect(empty['nextNumber'], -1);
     expect(empty['lastFrameId'], isNull);
+    expect(empty['frameCount'], 0);
     expect(empty['id'], 'r');
     expect(empty['number'], 3);
     expect(empty['size'], 10);
@@ -85,6 +86,7 @@ void main() {
         build(r: r00, fs: frames([-1, 0, 1]))['roll']! as Map<String, Object?>;
     expect(m['nextNumber'], 2);
     expect(m['lastFrameId'], 'f2');
+    expect(m['frameCount'], 3);
   });
 
   test('shutters exclude B and T', () {

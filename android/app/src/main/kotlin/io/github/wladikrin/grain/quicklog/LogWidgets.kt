@@ -54,8 +54,8 @@ object LogWidgets {
         rv.setViewVisibility(R.id.ql_no_roll, View.GONE)
         rv.setOnClickPendingIntent(R.id.ql_log, QuickLogReceiver.pending(context, QuickLogReceiver.LOG))
         if (!large) {
-            rv.setTextViewText(R.id.ql_roll, QuickLogText.compactTitle(roll, next))
-            rv.setTextViewText(R.id.ql_settings, QuickLogText.settings(v.next))
+            rv.setTextViewText(R.id.ql_roll, QuickLogText.rollTitle(roll))
+            rv.setTextViewText(R.id.ql_settings, QuickLogText.nextLine(roll, next, v.next))
             rv.setContentDescription(R.id.ql_log, QuickLogText.logButton(next))
             return rv
         }
@@ -63,7 +63,7 @@ object LogWidgets {
         val last = v.lastLogged?.let { it to DateFormat.getTimeFormat(context).format(Date(it.atMs)) }
         rv.setTextViewText(R.id.ql_roll, QuickLogText.rollTitle(roll))
         rv.setTextViewText(R.id.ql_camera, roll.camera)
-        rv.setTextViewText(R.id.ql_count, QuickLogText.nextCount(roll, next))
+        rv.setTextViewText(R.id.ql_count, QuickLogText.loggedCount(roll, v.logged ?: 0))
         rv.setTextViewText(R.id.ql_log, QuickLogText.logButton(next))
         rv.setTextViewText(R.id.ql_aperture, v.next.apertureLabel ?: "–")
         rv.setTextViewText(R.id.ql_shutter, v.next.shutter ?: "–")

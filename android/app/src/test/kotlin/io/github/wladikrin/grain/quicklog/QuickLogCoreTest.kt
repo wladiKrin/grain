@@ -18,7 +18,7 @@ class QuickLogCoreTest {
     private val shutters = listOf(Step("1/60", 1 / 60.0), Step("1/125", 1 / 125.0), Step("1/250", 1 / 250.0))
     private val next = Next(8.0, "f/8", "1/125", 1 / 125.0, "l50", "Canon", "FD 50mm f/1.8", 50.0)
     private val blank = Next(null, null, null, null, null, null, null, null)
-    private val roll = RollInfo("r", 3, "Velvia 50", "Pentax 67", 10, 7, 50, "f6")
+    private val roll = RollInfo("r", 3, "Velvia 50", "Pentax 67", 10, 7, 50, "f6", frameCount = 6)
     private val mirror = Mirror(roll, true, true, next, shutters, listOf(f50, f135))
 
     private fun add(id: String, rollId: String = "r", n: Next = next) = Add(id, rollId, 0L, 60, 50, n)
@@ -129,6 +129,16 @@ class QuickLogCoreTest {
         val n = next.copy(lensId = null, aperture = 8.0, apertureLabel = "f/8")
         assertEquals(11.0, QuickLogCore.stepAperture(noLens, n, 1).aperture)
         assertEquals("f/5.6", QuickLogCore.stepAperture(noLens, n, -1).apertureLabel)
+    }
+
+    @Test fun loggedCountFollowsAddsAndUndos() {
+        assertEquals(6, QuickLogCore.loggedCount(mirror, emptyList()))
+        assertEquals(8, QuickLogCore.loggedCount(mirror, listOf(add("a"), add("b"))))
+        assertEquals(7, QuickLogCore.loggedCount(mirror, listOf(add("a"), add("b"), Remove("b"))))
+        assertEquals(5, QuickLogCore.loggedCount(mirror, listOf(Remove("f6"))))
+        val ahead = mirror.copy(roll = roll.copy(nextNumber = 8, lastFrameId = "f7", frameCount = 7))
+        assertEquals(7, QuickLogCore.loggedCount(ahead, listOf(add("f7"))))
+        assertNull(QuickLogCore.loggedCount(mirror.copy(roll = null), emptyList()))
     }
 
     @Test fun anAddTheAppAlreadySavedIsNotCountedTwice() {

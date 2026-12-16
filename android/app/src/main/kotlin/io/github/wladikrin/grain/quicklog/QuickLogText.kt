@@ -26,9 +26,14 @@ object QuickLogText {
 
     fun rollTitle(roll: RollInfo): String = "Roll ${roll.number} · ${roll.film}"
 
-    fun nextCount(roll: RollInfo, next: String): String = "next ${count(roll, next)}"
+    /** The large widget's count: frames logged so far. */
+    fun loggedCount(roll: RollInfo, logged: Int): String = "$logged/${roll.size}"
 
+    /** The tile's subtitle. */
     fun compactTitle(roll: RollInfo, next: String): String = "Roll ${roll.number} · next $next"
+
+    /** The small widget's second line. */
+    fun nextLine(roll: RollInfo, next: String, n: Next): String = "next ${count(roll, next)} · ${settings(n)}"
 
     fun logButton(next: String): String = "Log frame $next"
 

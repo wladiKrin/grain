@@ -9,7 +9,7 @@ class QuickLogJsonTest {
     private val sample = """
         {"v":1,
          "roll":{"id":"r","number":3,"film":"Velvia 50","camera":"Pentax 67","size":10,
-                 "nextNumber":7,"iso":50,"lastFrameId":"f6"},
+                 "nextNumber":7,"iso":50,"lastFrameId":"f6","frameCount":6},
          "saveLocation":true,"shooting":false,
          "next":{"aperture":8.0,"shutter":"1/125","exposureTime":0.008,"lensId":"l105",
                  "lensMake":"Pentax","lensName":"SMC 105mm f/2.4","focal":105.0},
@@ -21,7 +21,7 @@ class QuickLogJsonTest {
 
     @Test fun parsesTheDartMirror() {
         val m = QuickLogJson.mirror(sample)!!
-        assertEquals(RollInfo("r", 3, "Velvia 50", "Pentax 67", 10, 7, 50, "f6"), m.roll)
+        assertEquals(RollInfo("r", 3, "Velvia 50", "Pentax 67", 10, 7, 50, "f6", 6), m.roll)
         assertEquals(true, m.saveLocation)
         assertEquals(false, m.shooting)
         assertEquals(Next(8.0, "f/8", "1/125", 0.008, "l105", "Pentax", "SMC 105mm f/2.4", 105.0), m.next)

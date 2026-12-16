@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick log, small: roll, next frame and settings, and Log. -->
+<!-- Quick log, small: roll and film, next frame and settings, and Log. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ql_root"
     android:layout_width="match_parent"
@@ -38,9 +38,9 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:text="Roll 3 · next 7"
+                android:text="Roll 3 · Velvia 50"
                 android:textColor="@color/ql_ink"
-                android:textSize="19sp"
+                android:textSize="17sp"
                 android:textStyle="bold"/>
 
             <TextView
@@ -50,9 +50,9 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:layout_marginTop="2dp"
-                android:text="f/8 · 1/125 · 105mm"
+                android:text="next 7/10 · f/8 · 1/125 · 105mm"
                 android:textColor="@color/ql_secondary"
-                android:textSize="16sp"/>
+                android:textSize="15sp"/>
         </LinearLayout>
 
         <TextView

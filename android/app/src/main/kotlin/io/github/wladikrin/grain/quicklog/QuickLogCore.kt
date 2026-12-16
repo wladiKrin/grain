@@ -27,6 +27,8 @@ data class RollInfo(
     val nextNumber: Int,
     val iso: Int,
     val lastFrameId: String?,
+    /** Frames the app has in the roll. */
+    val frameCount: Int = 0,
 )
 
 /** The app's view of the active roll (lib/quicklog/mirror.dart). */
@@ -93,6 +95,12 @@ object QuickLogCore {
     fun nextNumber(m: Mirror, ops: List<Op>): Int? {
         val roll = m.roll ?: return null
         return roll.nextNumber + addsOf(m, ops).size - if (undidStored(m, ops)) 1 else 0
+    }
+
+    /** Frames logged in the roll, the queued ones included. */
+    fun loggedCount(m: Mirror, ops: List<Op>): Int? {
+        val roll = m.roll ?: return null
+        return roll.frameCount + addsOf(m, ops).size - if (undidStored(m, ops)) 1 else 0
     }
 
     /** Null when the last stored frame was undone (the one before it is unknown here). */

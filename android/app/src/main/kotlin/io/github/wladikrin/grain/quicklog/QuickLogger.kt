@@ -16,6 +16,7 @@ object QuickLogger {
     data class View(
         val mirror: Mirror?,
         val nextLabel: String?,
+        val logged: Int?,
         val next: Next,
         val canUndo: Boolean,
         val lastLogged: QuickLogStore.Last?,
@@ -27,13 +28,14 @@ object QuickLogger {
 
     fun state(context: Context): View {
         val store = QuickLogStore(context)
-        val m = store.mirror() ?: return View(null, null, blank, false, null)
+        val m = store.mirror() ?: return View(null, null, null, blank, false, null)
         val ops = store.ops()
         val last = store.last()
         val canUndo = QuickLogCore.canUndo(m, ops, last?.id)
         return View(
             mirror = m,
             nextLabel = QuickLogCore.nextNumber(m, ops)?.let(QuickLogCore::frameLabel),
+            logged = QuickLogCore.loggedCount(m, ops),
             next = QuickLogCore.effectiveNext(m, ops, store.override()),
             canUndo = canUndo,
             lastLogged = if (canUndo) last else null,

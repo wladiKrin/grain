@@ -43,7 +43,11 @@ class QuickLogTextTest {
     @Test fun widgetHeader() {
         assertEquals("Roll 3 · Velvia 50", QuickLogText.rollTitle(roll))
         assertEquals("Log frame 7", QuickLogText.logButton("7"))
-        assertEquals("next 7/10", QuickLogText.nextCount(roll, "7"))
+        assertEquals("6/10", QuickLogText.loggedCount(roll, 6))
         assertEquals("Roll 3 · next 7", QuickLogText.compactTitle(roll, "7"))
+    }
+
+    @Test fun smallWidgetLine() {
+        assertEquals("next 7/10 · f/8 · 1/125 · 105mm", QuickLogText.nextLine(roll, "7", next))
     }
 }

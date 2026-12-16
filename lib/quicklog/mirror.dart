@@ -53,6 +53,7 @@ Map<String, Object?> buildMirror({
       'nextNumber': numbering.nextNumber(roll, frames),
       'iso': roll.exposedIso,
       'lastFrameId': frames.lastOrNull?.id,
+      'frameCount': frames.length,
     },
     ...flags,
     'next': next.toJson(),
