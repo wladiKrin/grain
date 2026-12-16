@@ -111,6 +111,22 @@ void main() {
     await settle(t);
   }
 
+  Future<Roll> startIn(WidgetTester t, String bodyId) => t
+      .runAsync(
+        () => rolls.startRoll(
+          filmStock: 'Kodak Portra 400',
+          filmType: FilmType.colorNeg,
+          boxIso: 400,
+          pushThirds: 0,
+          body: libBody(bodyId),
+          size: 36,
+          startFrame: StartFrame.one,
+        ),
+      )
+      .then((r) => r!);
+
+  Finder button(String text) => find.widgetWithText(OutlinedButton, text);
+
   Future<void> rollMenu(WidgetTester t, String item) async {
     await t.tap(find.byTooltip('Roll actions'));
     await t.pumpAndSettle();
@@ -177,6 +193,24 @@ void main() {
       await settle(t);
       expect(s.shootingRollId, isNull);
       expect(asked, 1);
+    });
+
+    testWidgets('turning it on for another loaded roll switches to it', (
+      t,
+    ) async {
+      final s = Settings.inMemory();
+      await start(t);
+      await startIn(t, 'canon-ae1');
+      await pumpScreen(
+        t,
+        settings: s,
+        requestNotifications: () async => PermissionOutcome.granted,
+      );
+      await t.tap(find.text('Shooting'));
+      await settle(t);
+      expect(s.shootingRollId, roll.id);
+      expect(rolls.active!.id, roll.id);
+      expect(gear.body?.id, 'canon-a1');
     });
 
     testWidgets('refused permission leaves it off and says why', (t) async {
@@ -435,22 +469,104 @@ void main() {
     expect(find.text('Delete snapshot'), findsNothing);
   });
 
-  testWidgets('finish roll', (t) async {
+  testWidgets('finish roll with the button', (t) async {
     await start(t);
     await pumpScreen(t);
-    await t.tap(find.byTooltip('Roll actions'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('Finish roll'));
+    // Current already: nothing to switch to.
+    expect(button('Switch to this roll'), findsNothing);
+    await t.ensureVisible(button('Finish roll'));
+    await t.tap(button('Finish roll'));
     await t.pumpAndSettle();
     expect(find.text('Finish roll 1?'), findsOneWidget);
     await t.tap(find.text('Finish'));
     await t.pumpAndSettle();
     await settle(t);
     expect(rolls.rolls.single.status, RollStatus.finished);
+    expect(button('Finish roll'), findsNothing);
     await t.tap(find.byTooltip('Roll actions'));
     await t.pumpAndSettle();
     expect(find.text('Finish roll'), findsNothing);
+    expect(find.text('Load again'), findsOneWidget);
     expect(find.text('Edit roll'), findsOneWidget);
+  });
+
+  testWidgets('switch to a loaded roll in another camera', (t) async {
+    await start(t);
+    await startIn(t, 'canon-ae1');
+    await t.runAsync(() => gear.selectBody(libBody('canon-ae1')));
+    await pumpScreen(t);
+    await t.ensureVisible(button('Switch to this roll'));
+    await t.tap(button('Switch to this roll'));
+    await settle(t);
+    expect(gear.body?.id, 'canon-a1');
+    expect(rolls.active!.id, roll.id);
+    expect(button('Switch to this roll'), findsNothing);
+    expect(button('Finish roll'), findsOneWidget);
+  });
+
+  testWidgets('switching to a roll whose camera is gone says what to do', (
+    t,
+  ) async {
+    await t.runAsync(
+      () => rolls.startRoll(
+        filmStock: 'Kodak Portra 400',
+        filmType: FilmType.colorNeg,
+        boxIso: 400,
+        pushThirds: 0,
+        body: libBody('canon-a1').copyWith(id: 'gone'),
+        size: 36,
+        startFrame: StartFrame.one,
+      ),
+    );
+    await start(t);
+    roll = rolls.loadedIn('gone')!;
+    await pumpScreen(t);
+    await t.ensureVisible(button('Switch to this roll'));
+    await t.tap(button('Switch to this roll'));
+    await settle(t);
+    await t.pump();
+    expect(
+      find.text(
+        'Its camera is no longer in your gear. Edit the roll to choose one.',
+      ),
+      findsOneWidget,
+    );
+    expect(rolls.active!.id, isNot(roll.id));
+  });
+
+  testWidgets('load a finished roll again, finishing the one in its camera', (
+    t,
+  ) async {
+    await start(t);
+    await t.runAsync(() => rolls.finishRoll(roll.id));
+    final other = await startIn(t, 'canon-a1');
+    await pumpScreen(t);
+    await rollMenu(t, 'Load again');
+    expect(
+      find.text('Load roll 1 again? Roll 2 in the Canon A-1 is finished.'),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Load'));
+    await t.pumpAndSettle();
+    await settle(t);
+    expect(rolls.active!.id, roll.id);
+    expect(gear.body?.id, 'canon-a1');
+    expect(
+      rolls.rolls.firstWhere((r) => r.id == other.id).status,
+      RollStatus.finished,
+    );
+    expect(button('Finish roll'), findsOneWidget);
+  });
+
+  testWidgets('load again with nothing in its camera asks plainly', (t) async {
+    await start(t);
+    await t.runAsync(() => rolls.finishRoll(roll.id));
+    await pumpScreen(t);
+    await rollMenu(t, 'Load again');
+    expect(find.text('Load roll 1 again?'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(rolls.rolls.single.status, RollStatus.finished);
   });
 
   testWidgets('delete roll asks with the frame count', (t) async {

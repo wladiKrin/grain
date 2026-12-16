@@ -67,6 +67,9 @@ manager to install apps when asked).
   tap (Undo for a moment after), or **Skip frame** for a shot taken without a
   reading.
 - A small reference snapshot and, if you like, the location with each frame.
+- **Several cameras:** a roll loaded in each camera at once. Pick a camera on
+  the meter and its roll is the one you log to; finish a roll with one button
+  when it is done (and load it again if that was a mistake).
 - **A camera per frame:** continue a roll in another body of the same format
   from any frame on.
 - Edit, insert and delete frames; export a roll as CSV, JSON (EXIF-ready) and a

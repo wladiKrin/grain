@@ -5,7 +5,7 @@ import '../rolls/model.dart';
 import '../rolls/numbering.dart' as numbering;
 import 'next_settings.dart';
 
-/// The active roll as the native quick-log side reads it (version 1): the
+/// The current roll as the native quick-log side reads it (version 1): the
 /// next number, the next settings and the values the widget's steppers may
 /// take (`apertures`: the scale without a known lens). [cycleLenses]: what
 /// the widget's lens button cycles, the favourites when not given; the first
