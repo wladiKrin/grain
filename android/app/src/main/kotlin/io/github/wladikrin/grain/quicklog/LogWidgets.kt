@@ -43,7 +43,7 @@ object LogWidgets {
         R.layout.quicklog_widget_small to SizeF(200f, 40f),
     )
     private val largeSizes = listOf(
-        R.layout.quicklog_widget_large_compact to SizeF(250f, 160f),
+        R.layout.quicklog_widget_large_compact to SizeF(250f, 185f),
         R.layout.quicklog_widget_large to SizeF(250f, 250f),
         R.layout.quicklog_widget_large_tall to SizeF(250f, 320f),
     )

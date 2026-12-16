@@ -225,7 +225,7 @@
             <TextView
                 android:id="@+id/ql_undo"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="40dp"
                 android:gravity="center"
                 android:paddingStart="12dp"
                 android:paddingEnd="4dp"
