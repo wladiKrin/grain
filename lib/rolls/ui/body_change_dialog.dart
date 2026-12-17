@@ -4,12 +4,13 @@ import '../../ui/theme.dart';
 import '../../gear/model.dart';
 import '../model.dart';
 
-enum BodyChangeChoice { continueRoll, finishAndStart, meterOnly }
+enum BodyChangeChoice { continueRoll, startNew, meterOnly }
 
-/// Asked once another body is selected while a roll is active in a different
-/// one. The roll can continue in [to] from frame [nextLabel] when that takes
-/// the same film format; earlier frames keep their camera. Not
-/// barrier-dismissible: the user decides.
+/// Asked once a body without a roll is selected after one that holds [roll].
+/// The roll can continue in [to] from frame [nextLabel] when that takes the
+/// same film format; earlier frames keep their camera. A new roll in [to]
+/// leaves [roll] loaded where it is. Not barrier-dismissible: the user
+/// decides.
 Future<BodyChangeChoice?> showBodyChangeDialog(
   BuildContext context, {
   required Roll roll,
@@ -44,8 +45,12 @@ Future<BodyChangeChoice?> showBodyChangeDialog(
       ),
       TextButton(
         style: TextButton.styleFrom(minimumSize: const Size(44, 48)),
-        onPressed: () => Navigator.pop(c, BodyChangeChoice.finishAndStart),
-        child: Text('Finish roll ${roll.number} and start a new one'),
+        onPressed: () => Navigator.pop(c, BodyChangeChoice.startNew),
+        child: Text(
+          to == null
+              ? 'Start a new roll without a camera'
+              : 'Start a new roll in the ${to.displayName}',
+        ),
       ),
     ],
   ),

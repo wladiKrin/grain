@@ -296,11 +296,24 @@ class _RollEditorScreenState extends State<RollEditorScreen> {
     onSelected: (_) => onTap(),
   );
 
+  /// The roll that saving finishes: the one loaded in the camera this roll
+  /// goes into (a camera holds one), if any.
+  Roll? _finishes() {
+    final e = _editing;
+    final rolls = widget.rolls;
+    if (e == null) return rolls.loadedIn(widget.body?.id);
+    final live = rolls.rolls.where((r) => r.id == e.id).firstOrNull ?? e;
+    if (!live.isActive || _bodyKey == _keptBody || _bodyKey == e.bodyId) {
+      return null;
+    }
+    final there = rolls.loadedIn(_bodyKey);
+    return there?.id == e.id ? null : there;
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = _editing;
-    final active = widget.rolls.active;
-    final finishes = e == null && active != null;
+    final finishes = _finishes();
     final exposed = _exposed;
     final isoItems = <int, String>{
       for (final v in isoScale()) int.parse(v.label): v.label,
@@ -486,9 +499,9 @@ class _RollEditorScreenState extends State<RollEditorScreen> {
             ),
             const SizedBox(height: 4),
             EditorTextField(label: 'Notes', controller: _notes),
-            if (finishes)
+            if (finishes != null)
               Text(
-                'Saving finishes Roll ${active.number}.',
+                'Saving finishes Roll ${finishes.number}.',
                 style: TextStyle(color: g.secondary),
               ),
             EditorError(_error),

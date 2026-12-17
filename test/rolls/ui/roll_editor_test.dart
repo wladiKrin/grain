@@ -163,6 +163,12 @@ void main() {
     expect(find.text('Saving finishes Roll 1.'), findsOneWidget);
   });
 
+  testWidgets('a new roll in another camera finishes nothing', (t) async {
+    await startHp5(t);
+    await pumpEditor(t, body: p67);
+    expect(find.textContaining('Saving finishes'), findsNothing);
+  });
+
   testWidgets('refuses empty film and out-of-range push', (t) async {
     await pumpEditor(t, body: a1);
     await save(t);
@@ -223,7 +229,8 @@ void main() {
     expect(u.pushThirds, 0);
     expect(u.number, 1);
     expect(u.bodyId, 'canon-a1');
-    expect(u.status, RollStatus.finished);
+    // Still loaded: roll 2 went into another camera.
+    expect(u.status, RollStatus.active);
     expect(rolls.active!.number, 2);
   });
 
@@ -245,6 +252,34 @@ void main() {
     expect(rolls.active!.bodyId, 'canon-ae1');
     expect(rolls.active!.bodyName, 'Canon AE-1');
     expect(rolls.activeFrames.single.bodyId, 'canon-ae1');
+  });
+
+  testWidgets('moving a loaded roll to a camera holding one says it '
+      'finishes that roll', (t) async {
+    final ae1 = libBody('canon-ae1');
+    await t.runAsync(
+      () => rolls.startRoll(
+        filmStock: 'Kodak Portra 400',
+        filmType: FilmType.colorNeg,
+        boxIso: 400,
+        pushThirds: 0,
+        body: ae1,
+        size: 36,
+        startFrame: StartFrame.one,
+      ),
+    );
+    await startHp5(t);
+    await pumpEditor(t, initial: rolls.active!, bodies: [a1, ae1]);
+    expect(find.textContaining('Saving finishes'), findsNothing);
+    final camera = find.text('Canon A-1').last;
+    await t.ensureVisible(camera);
+    await t.tap(camera);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Canon AE-1').last);
+    await t.pumpAndSettle();
+    expect(find.text('Saving finishes Roll 1.'), findsOneWidget);
+    await save(t);
+    expect(rolls.loaded.single.number, 2);
   });
 
   testWidgets('a roll camera not offered stays as it is', (t) async {

@@ -116,7 +116,7 @@ void main() {
   Finder inTabs(String text) =>
       find.descendant(of: find.byType(TabBar), matching: find.text(text));
 
-  testWidgets('active roll first, then finished newest first', (t) async {
+  testWidgets('current roll first, then finished newest first', (t) async {
     await roll(t, 'Kodak Gold', finish: true);
     await roll(t, 'Ilford HP5 Plus', finish: true);
     await roll(t, 'Portra 400');
@@ -126,9 +126,36 @@ void main() {
     final y1 = t.getTopLeft(find.text('Roll 1 · Kodak Gold')).dy;
     expect(y3, lessThan(y2));
     expect(y2, lessThan(y1));
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Current'), findsOneWidget);
     // On the same row as roll 3.
-    expect(t.getCenter(find.text('Active')).dy, closeTo(y3 + 10, 40));
+    expect(t.getCenter(find.text('Current')).dy, closeTo(y3 + 10, 40));
+  });
+
+  testWidgets('loaded rolls in other cameras follow the current one', (
+    t,
+  ) async {
+    await roll(t, 'Kodak Gold', finish: true);
+    final hp5 = await roll(t, 'Ilford HP5 Plus');
+    await t.runAsync(
+      () => rolls.startRoll(
+        filmStock: 'Portra 400',
+        filmType: FilmType.colorNeg,
+        boxIso: 400,
+        pushThirds: 0,
+        body: libBody('canon-ae1'),
+        size: 36,
+        startFrame: StartFrame.one,
+      ),
+    );
+    rolls.selectCamera(hp5.bodyId);
+    await pumpScreen(t);
+    final y2 = t.getTopLeft(find.text('Roll 2 · Ilford HP5 Plus')).dy;
+    final y3 = t.getTopLeft(find.text('Roll 3 · Portra 400')).dy;
+    final y1 = t.getTopLeft(find.text('Roll 1 · Kodak Gold')).dy;
+    expect(y2, lessThan(y3));
+    expect(y3, lessThan(y1));
+    expect(t.getCenter(find.text('Current')).dy, closeTo(y2 + 10, 40));
+    expect(t.getCenter(find.text('Loaded')).dy, closeTo(y3 + 10, 40));
   });
 
   testWidgets('roll row shows push and frame count, also when finished', (

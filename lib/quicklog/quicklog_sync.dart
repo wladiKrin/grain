@@ -12,8 +12,8 @@ import 'queue.dart';
 import 'quicklog_channel.dart';
 
 /// Keeps the native quick-log side in step with the app: writes the mirror
-/// whenever the active roll, the gear or the settings change, and applies
-/// the native queue on [drain].
+/// of the current roll (the one in the selected camera) whenever it, the
+/// gear or the settings change, and applies the native queue on [drain].
 class QuickLogSync {
   QuickLogSync({
     required this._rolls,
@@ -79,10 +79,15 @@ class QuickLogSync {
     final roll = _rolls.active;
     final shooting = _settings.shootingRollId;
     if (shooting != null && shooting != roll?.id) {
-      // Finished, deleted or replaced: the notification goes with it. The
-      // settings listener writes the mirror.
-      unawaited(_settings.setShootingRollId(null));
-      return;
+      final loaded = _rolls.loaded.any((r) => r.id == shooting);
+      // Finished or deleted: Shooting ends. Another loaded roll became
+      // current: Shooting moves to it. The settings listener writes the
+      // mirror. With no roll in the camera Shooting stays with its roll (the
+      // roll may be continued there); the notification waits meanwhile.
+      if (!loaded || roll != null) {
+        unawaited(_settings.setShootingRollId(loaded ? roll!.id : null));
+        return;
+      }
     }
     final body = roll?.bodyId == null ? null : _gear.bodyById(roll!.bodyId!);
     final favourites = body == null

@@ -10,9 +10,11 @@ import '../exposure/scales.dart';
 import '../exposure/solver.dart';
 import '../gear/gear_controller.dart';
 import '../metering/reading.dart';
+import '../quicklog/shooting_permission.dart';
 import '../rolls/model.dart';
 import '../rolls/push.dart';
 import '../rolls/roll_controller.dart';
+import '../settings/settings.dart';
 import '../ui/haptics.dart';
 import '../ui/permissions.dart';
 import '../ui/theme.dart';
@@ -45,6 +47,8 @@ class MeterScreen extends StatefulWidget {
     this.onBodyCycled,
     this.requestCameraPermission,
     this.openSettings,
+    this.settings,
+    this.requestNotifications,
   });
 
   final MeterController controller;
@@ -73,14 +77,21 @@ class MeterScreen extends StatefulWidget {
   /// no favorite lens to cycle.
   final VoidCallback? onOpenLensPicker;
 
-  /// After a tap on the camera chip moved to another favorite body.
-  final VoidCallback? onBodyCycled;
+  /// After a tap on the camera chip moved to another favorite body; told
+  /// the id of the body it left.
+  final void Function(String? from)? onBodyCycled;
 
   /// Defaults to the system permission request; tests pass a fake.
   final CameraPermissionRequest? requestCameraPermission;
 
   /// Opens the system settings (default: the app's settings page).
   final OpenSettings? openSettings;
+
+  /// Holds the Shooting button (quick log); without it there is none.
+  final Settings? settings;
+
+  /// Asks for the notification permission; defaults to the system prompt.
+  final Future<PermissionOutcome> Function()? requestNotifications;
 
   @override
   State<MeterScreen> createState() => _MeterScreenState();
@@ -202,14 +213,18 @@ class _MeterScreenState extends State<MeterScreen> {
     return math.max(16, MediaQuery.sizeOf(context).height - top + 8);
   }
 
-  /// Line 2 of the header: roll progress, the meter-only note, or the format.
+  /// Line 2 of the header: roll progress, the meter-only note (where the
+  /// roll is, when only one is loaded elsewhere), or the format.
   String _statusLine(String formatLabel) {
     final roll = _rolls.active;
-    if (roll == null) return formatLabel;
-    if (_rolls.logsFor(_gear.body)) {
+    if (roll != null && _rolls.logsFor(_gear.body)) {
       return rollStatus(roll, _rolls.nextFrameNumber!);
     }
-    return 'Meter only · roll ${roll.number} is in the ${roll.bodyName}';
+    final loaded = _rolls.loaded;
+    if (loaded.isEmpty) return formatLabel;
+    if (loaded.length > 1) return 'Meter only · no roll in this camera';
+    final r = loaded.single;
+    return 'Meter only · roll ${r.number} is in the ${r.bodyName}';
   }
 
   /// Aperture scale labelled "f/5.6" for display, rebuilt whenever the
@@ -298,7 +313,7 @@ class _MeterScreenState extends State<MeterScreen> {
     final before = _gear.body?.id;
     if (await _gear.cycleBody()) {
       widget.haptics.tick(strong: false);
-      if (_gear.body?.id != before) widget.onBodyCycled?.call();
+      if (_gear.body?.id != before) widget.onBodyCycled?.call(before);
     } else {
       widget.onOpenLibrary?.call();
     }
@@ -347,7 +362,11 @@ class _MeterScreenState extends State<MeterScreen> {
                   spacing: 12,
                   children: [
                     ListenableBuilder(
-                      listenable: Listenable.merge([_gear, _rolls]),
+                      listenable: Listenable.merge([
+                        _gear,
+                        _rolls,
+                        widget.settings,
+                      ]),
                       builder: (context, _) => _gearHeader(viewfinderOn),
                     ),
                     ListenableBuilder(
@@ -440,9 +459,21 @@ class _MeterScreenState extends State<MeterScreen> {
     );
   }
 
+  /// Turns the Shooting notification on for the current roll, or off.
+  Future<void> _toggleShooting(Roll roll, bool on) async {
+    final s = widget.settings!;
+    if (!on) return s.setShootingRollId(null);
+    if (!await allowShooting(context, widget.requestNotifications)) return;
+    await s.setShootingRollId(roll.id);
+  }
+
   Widget _gearHeader(bool viewfinderOn) {
     final body = _gear.body;
     final roll = _rolls.active;
+    final s = widget.settings;
+    final shooting = s != null && roll != null && _rolls.logsFor(body)
+        ? s.shootingRollId == roll.id
+        : null;
     return MeterHeader(
       title: _statusLine(body?.format.label ?? 'Free mode'),
       subtitle: roll != null && _rolls.logsFor(body) && roll.pushThirds != 0
@@ -450,6 +481,8 @@ class _MeterScreenState extends State<MeterScreen> {
           : null,
       viewfinderOn: viewfinderOn,
       onToggleViewfinder: _c.toggleViewfinder,
+      shooting: shooting,
+      onToggleShooting: () => unawaited(_toggleShooting(roll!, !shooting!)),
       onOpenSettings: widget.onOpenSettings ?? () {},
     );
   }

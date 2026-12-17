@@ -280,7 +280,7 @@ For rows that need a roll of 72 frames (7.25) or 40+ frames with snapshots
 | 7.17 | Roll editor: type in the film stock field with the keyboard up | The autocomplete suggestion overlay is not hidden by the keyboard and stays tappable | |
 | 7.18 | Frame editor: open the date and the time pickers | The real system pickers open, accept a choice, and the frame shows the chosen wall-clock date and time | |
 | 7.19 | Roll with 40 frames, each with a snapshot: scroll the roll view quickly | Thumbnails appear without stutter; no visible jank | |
-| 7.20 | Rolls screen with several rolls and 40+ saved readings with snapshots: scroll both tabs | Smooth scrolling; Active tag and frame counts (e.g. 12/36) are right | |
+| 7.20 | Rolls screen with several rolls and 40+ saved readings with snapshots: scroll both tabs | Smooth scrolling; Current and Loaded tags and frame counts (e.g. 12/36) are right | |
 | 7.21 | Meter: tap the Rolls button | The Rolls screen opens; no camera indicator while it is open; the meter preview returns on going back | |
 | 7.22 | Saved reading: edit the note, press back, reopen; then "Remove location" and "Delete snapshot" | The note is kept; both work and the thumbnail disappears from the list | |
 | 7.23 | In a roll with frames 1 to 5: open frame 3, change its shutter speed and note, Save | Frame 3 shows the new values; the other frames are unchanged | |
@@ -288,7 +288,15 @@ For rows that need a roll of 72 frames (7.25) or 40+ frames with snapshots
 | 7.23b | Same roll: delete frame 2 | The frames after it move up by one; numbers have no gap | |
 | 7.23c | Same roll: Edit roll, change the Camera to another of the same format, Save | A correction: the roll header shows the new camera and the frames that were on the old one are on it now (a frame set to a third camera in its editor stays there); the frames keep their other settings | |
 | 7.23d | Roll in the Canon A-1 with frames 1 to 3: pick another 135 body, "Continue roll N in the <camera> from frame 4", log frame 4; open the Rolls list and the roll; export it (8.1) | The list and the header read "Canon A-1 → <camera>" ("3 cameras" with a third); each frame row names its camera (a single-camera roll names none); frame 2's editor offers a Camera field with the 135 bodies, set to Canon A-1; the CSV has camera_make / camera_model per row (Canon, A-1 for 1 to 3, the new one for 4) and the JSON a frame body per frame and roll bodies listing both | |
-| 7.24 | Make a backup with an active roll (Settings > Export everything, 8.5), then on the phone with an active roll start its import (Settings > Import everything, 8.6) and, in the seconds the import runs, start a roll from the meter | Exactly one active roll afterwards (see 8.8) | |
+| 7.23e | Roll in the Canon A-1 with a few frames; pick the AE-1 (no roll in it), choose "Start a new roll in the Canon AE-1", Save | The A-1's roll stays loaded; the meter logs frame 1 of the new roll. Rolls list: the new roll first, "Current"; the A-1's roll next, "Loaded" | |
+| 7.23f | Tap the camera chip (or ▾) back to the A-1, then to the AE-1 | No question either way; the header and Log button follow each camera's roll (frame numbers continue where each roll was); the ISO marker follows each roll's ISO | |
+| 7.23g | Pick a third camera with no roll | No question; "Meter only · no roll in this camera"; the button saves readings | |
+| 7.23h | Rolls > the A-1's roll (not current): Switch to this roll | Back on the meter the A-1 is selected and Log frame continues that roll | |
+| 7.23i | On a loaded roll: Finish roll (button under the header), confirm | The roll is finished; the button goes; the menu offers Load again | |
+| 7.23j | Load again on that roll while another roll is in its camera | The confirm names the roll it finishes; after Load, this roll is loaded and current, the other finished | |
+| 7.23k | Library (▾ on the camera chip) with rolls loaded (7.23e) | Under each camera holding a roll, in grey: "35 mm · Roll N · frames logged/size · film" (e.g. 3/36); other cameras show the format alone; "No camera" shows its roll when one is loaded without a camera | |
+| 7.23l | Library: Duplicate and edit a medium format camera, format "Pano 24×65" (frames change to 21); select it; start a roll | The meter header reads "Pano 24×65" before the roll; the viewfinder frame is a wide strip (sideways/upright toggle works); the roll counts to /21 | |
+| 7.24 | Make a backup with a roll loaded in the Canon A-1 (Settings > Export everything, 8.5), then on a phone start its import (Settings > Import everything, 8.6) and, in the seconds the import runs, start a roll in the Canon A-1 from the meter | One loaded roll in the A-1 afterwards, the one started here (see 8.8) | |
 | 7.25 | Cold start as in 1.7 with an active roll of 72 frames; read `TotalTime` and `adb logcat -d \| grep Displayed` (startup loads settings, gear library, snapshot dir, gear and rolls in parallel) | The meter is up in 1.5 s or less; TotalTime ____ ms | |
 | 7.26 | At 360 px width (display size set small), Start roll: look at the two side-by-side Under / Over latitude dials (32 px values) on colour negative (−2 / +3) and after a few detents to −2½ / +3½ | Values and their neighbours fit; nothing overflows or overlaps; a swipe on one dial never moves the other | |
 | 7.27 | Start roll on colour negative, move only the Under dial, then switch the type to Slide | Under keeps the value you set; Over follows the type (+½) | |
@@ -338,6 +346,8 @@ the app". "App closed" means swiped away from Recents.
 | 7b.15 | App closed, phone unlocked: Log from the notification; then the same with Save location off | First: a brief "Getting location" notification and the frame has a location. Second: no such notification, no location, and no "No location" mark unless other frames have one | |
 | 7b.16 | Finish the roll in the app | The notification goes; the widgets and tile say "No roll loaded" and a tap opens the app | |
 | 7b.17 | Reboot with Shooting on; open the app | No notification after the reboot until the app is opened; then it is back | |
+| 7b.18 | Two loaded rolls (7.23e). Shooting on for one; in the app pick the other roll's camera | The notification now says the other roll's number and logs to it; picking a camera without a roll hides it, and picking a roll's camera again (or continuing the roll there) brings it back | |
+| 7b.19 | Meter with a roll in the selected camera: tap the bell left of the viewfinder button | Shooting turns on (permission prompt the first time), the bell fills, the notification appears; tap again: off. No bell on a camera without a roll | |
 
 ## 8. Export roll, export/import everything, auto-backup restore
 
@@ -352,7 +362,7 @@ the app". "App closed" means swiped away from Recents.
 | 8.5 | Settings > Export everything with >= 100 snapshots on the phone | The share sheet offers grain-backup-<date>.zip; time taken ____ s; no jank while it is built; memory stays stable (Android Studio profiler) | |
 | 8.6 | Import that zip on a second phone (or after "Clear storage") | Same rolls, frames, saved readings, own gear and favorites; every thumbnail shows | |
 | 8.7 | Import the same zip again | "Added 0 rolls, 0 saved readings, 0 profiles. Skipped N already on this phone." and nothing is duplicated | |
-| 8.8 | Import with a roll active on this phone | The imported active roll is listed as finished; the roll here stays active | |
+| 8.8 | Import a backup with a roll loaded in the camera that holds one here, and one in a camera that holds none | The first is listed as finished, the roll here stays loaded; the second stays loaded | |
 | 8.9 | Pick a file that is not a zip (e.g. a photo or a text file) | "Can't import" with "Not a Grain backup"; nothing changes | |
 | 8.10 | Import with "Use the settings from the file" ticked | Haptics, viewfinder default, snapshots, histogram, frame orientation, camera-shake warning and click sound follow the file; Appearance, calibration, location and the map style stay as they were | |
 | 8.11 | Pick the backup from a cloud provider (Drive) instead of local storage | Import works (the file is copied, streamed, before reading) | |

@@ -150,6 +150,40 @@ void main() {
     expect(channel.mirrors.last['roll'], isNull);
   });
 
+  test('the mirror and Shooting follow the current roll', () async {
+    final a = await start();
+    final b = await rolls.startRoll(
+      filmStock: 'Portra 400',
+      filmType: FilmType.colorNeg,
+      boxIso: 400,
+      pushThirds: 0,
+      body: libBody('canon-ae1'),
+      size: 36,
+      startFrame: StartFrame.one,
+    );
+    sync.start();
+    await settings.setShootingRollId(b.id);
+    await pumpEventQueue();
+    expect((channel.mirrors.last['roll']! as Map)['id'], b.id);
+    rolls.selectCamera(body.id);
+    await pumpEventQueue();
+    expect(settings.shootingRollId, a.id);
+    expect((channel.mirrors.last['roll']! as Map)['id'], a.id);
+    expect(channel.mirrors.last['shooting'], isTrue);
+    // A camera without a roll: nothing to log to, the notification goes,
+    // but Shooting stays with the roll (it may be continued there).
+    rolls.selectCamera('nikon-fm2');
+    await pumpEventQueue();
+    expect(settings.shootingRollId, a.id);
+    expect(channel.mirrors.last['roll'], isNull);
+    expect(channel.mirrors.last['shooting'], isFalse);
+    await rolls.continueRoll(a.id, libBody('nikon-fm2'));
+    await pumpEventQueue();
+    expect(settings.shootingRollId, a.id);
+    expect((channel.mirrors.last['roll']! as Map)['id'], a.id);
+    expect(channel.mirrors.last['shooting'], isTrue);
+  });
+
   test(
     'Stop in the notification turns Shooting off on the next drain',
     () async {

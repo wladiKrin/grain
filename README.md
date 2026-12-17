@@ -67,6 +67,9 @@ manager to install apps when asked).
   tap (Undo for a moment after), or **Skip frame** for a shot taken without a
   reading.
 - A small reference snapshot and, if you like, the location with each frame.
+- **Several cameras:** a roll loaded in each camera at once. Pick a camera on
+  the meter and its roll is the one you log to; finish a roll with one button
+  when it is done (and load it again if that was a mistake).
 - **A camera per frame:** continue a roll in another body of the same format
   from any frame on.
 - Edit, insert and delete frames; export a roll as CSV, JSON (EXIF-ready) and a
@@ -75,7 +78,8 @@ manager to install apps when asked).
 ### Quick log
 For cameras that meter for themselves: log the next frame (time, place and
 settings) in one tap, without opening the meter.
-- **Roll notification:** turn on Shooting on the roll for a quiet notification
+- **Roll notification:** turn on Shooting (the bell on the meter, or on the
+  roll) for a quiet notification
   with **Log** and **Undo**, also on the lock screen (which shows the frame
   count and settings, never the film or a place).
 - **Home-screen widgets:** a small one with Log, and a larger one that also

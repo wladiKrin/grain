@@ -233,7 +233,7 @@ void main() {
   });
 
   test(
-    'an active roll stays the only active one, and re-imports as identical',
+    'a loaded roll in another camera stays loaded, and re-imports as identical',
     () async {
       final a = await filledPhone();
       final c = await exportFrom(a);
@@ -257,20 +257,18 @@ void main() {
         (await b.rolls.allFrames()).firstWhere((r) => r.$1.id == mine).$2,
         framesHere,
       );
-      expect(report.rollsDeactivated, 1);
-      expect(
-        report.summary,
-        endsWith('1 imported active roll is now finished.'),
-      );
-      expect(b.rolls.rolls.where((r) => r.isActive).single.id, mine);
+      expect(report.rollsDeactivated, 0);
+      // Loaded in A's camera, so it stays loaded beside B's own roll.
+      expect(b.rolls.loaded, hasLength(2));
+      expect(b.rolls.active!.id, mine);
       // B's backup brought back to A: the finished copy is the same roll.
       final fromB = await exportFrom(b);
       final back = await importInto(a, fromB);
       expect(back.rollsAdded, 1); // Fomapan
-      expect(back.rollsDeactivated, 1);
+      expect(back.rollsDeactivated, 0);
       expect(back.rollsSkipped, 2);
       expect(back.rollsCopied, 0);
-      expect(a.rolls.rolls.where((r) => r.isActive), hasLength(1));
+      expect(a.rolls.loaded, hasLength(2));
     },
   );
 

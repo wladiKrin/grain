@@ -156,7 +156,7 @@ class _RollsScreenState extends State<RollsScreen> {
               ),
               if (r.isActive)
                 Text(
-                  'Active',
+                  r.id == widget.rolls.active?.id ? 'Current' : 'Loaded',
                   style: TextStyle(
                     color: g.accent,
                     fontSize: 14,

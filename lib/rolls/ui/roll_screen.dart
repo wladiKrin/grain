@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../gear/gear_controller.dart';
 import '../../gear/model.dart';
 import '../../quicklog/no_location.dart';
+import '../../quicklog/shooting_permission.dart';
 import '../../settings/settings.dart';
 import '../../ui/haptics.dart';
 import '../../ui/permissions.dart';
@@ -22,7 +22,7 @@ import '../../ui/stops_text.dart';
 
 enum _RowAction { before, after, renumber, deleteSnapshot, delete }
 
-enum _RollAction { edit, export, finish, delete }
+enum _RollAction { edit, export, reopen, delete }
 
 /// Whole numbers without ".0".
 String formatNum(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
@@ -89,23 +89,57 @@ class _RollScreenState extends State<RollScreen> {
 
   void _settingsChanged() => setState(() {});
 
-  static Future<PermissionOutcome> _askNotifications() async =>
-      outcomeOf(await Permission.notification.request());
-
   Future<void> _setShooting(Roll roll, bool on) async {
     final s = widget.settings!;
     if (!on) return s.setShootingRollId(null);
-    final ask = widget.requestNotifications ?? _askNotifications;
-    if (await ask() != PermissionOutcome.granted) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Grain needs the notification permission for this.'),
-        ),
-      );
+    if (!await allowShooting(context, widget.requestNotifications) ||
+        !mounted) {
       return;
     }
+    // Quick log logs to the current roll: this one becomes it.
+    if (widget.rolls.active?.id != roll.id && !await _switchTo(roll)) return;
     await s.setShootingRollId(roll.id);
+  }
+
+  /// Selects the roll's camera, which makes it the current roll. False
+  /// (with a message) when that camera is no longer in the gear.
+  Future<bool> _switchTo(Roll roll) async {
+    final id = roll.bodyId;
+    final body = id == null ? null : widget.gear.bodyById(id);
+    if (id != null && body == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Its camera is no longer in your gear. Edit the roll to choose '
+            'one.',
+          ),
+        ),
+      );
+      return false;
+    }
+    await widget.gear.selectBody(body);
+    widget.rolls.selectCamera(id);
+    return true;
+  }
+
+  Future<void> _finish(Roll roll) async {
+    if (await _confirm('Finish roll ${roll.number}?', 'Finish')) {
+      await widget.rolls.finishRoll(roll.id);
+    }
+  }
+
+  /// Loads a finished roll again; the roll loaded in its camera finishes.
+  Future<void> _reopen(Roll roll) async {
+    final there = widget.rolls.loadedIn(roll.bodyId);
+    final text = there == null
+        ? 'Load roll ${roll.number} again?'
+        : 'Load roll ${roll.number} again? Roll ${there.number} in the '
+              '${there.bodyName} is finished.';
+    if (!await _confirm(text, 'Load')) return;
+    await widget.rolls.reopenRoll(roll.id);
+    if (!mounted) return;
+    final live = widget.rolls.rolls.where((r) => r.id == roll.id).firstOrNull;
+    if (live != null) await _switchTo(live);
   }
 
   void _sync() {
@@ -224,10 +258,8 @@ class _RollScreenState extends State<RollScreen> {
         );
       case _RollAction.export:
         widget.onExport?.call(roll);
-      case _RollAction.finish:
-        if (await _confirm('Finish roll ${roll.number}?', 'Finish')) {
-          await rolls.finishRoll(roll.id);
-        }
+      case _RollAction.reopen:
+        await _reopen(roll);
       case _RollAction.delete:
         final n = _frames?.length ?? 0;
         final ok = await _confirm(
@@ -298,6 +330,7 @@ class _RollScreenState extends State<RollScreen> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(roll.notes, style: const TextStyle(fontSize: 15)),
             ),
+          if (roll.isActive) _loadedButtons(roll),
           if (widget.settings case final s? when roll.isActive)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -308,6 +341,38 @@ class _RollScreenState extends State<RollScreen> {
                 onChanged: (on) => unawaited(_setShooting(roll, on)),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// A loaded roll: switch to it (when it is not current) and finish it.
+  Widget _loadedButtons(Roll roll) {
+    final style = OutlinedButton.styleFrom(
+      minimumSize: const Size(44, 48),
+      foregroundColor: g.ink,
+      side: BorderSide(color: g.border),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        spacing: 12,
+        children: [
+          if (widget.rolls.active?.id != roll.id)
+            Expanded(
+              child: OutlinedButton(
+                style: style,
+                onPressed: () => unawaited(_switchTo(roll)),
+                child: const Text('Switch to this roll'),
+              ),
+            ),
+          Expanded(
+            child: OutlinedButton(
+              style: style,
+              onPressed: () => unawaited(_finish(roll)),
+              child: const Text('Finish roll'),
+            ),
+          ),
         ],
       ),
     );
@@ -530,10 +595,10 @@ class _RollScreenState extends State<RollScreen> {
                 enabled: widget.onExport != null,
                 child: const Text('Export'),
               ),
-              if (roll.isActive)
+              if (!roll.isActive)
                 const PopupMenuItem(
-                  value: _RollAction.finish,
-                  child: Text('Finish roll'),
+                  value: _RollAction.reopen,
+                  child: Text('Load again'),
                 ),
               const PopupMenuItem(
                 value: _RollAction.delete,

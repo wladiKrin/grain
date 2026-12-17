@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grain/gear/gear_controller.dart';
+import 'package:grain/gear/model.dart';
 import 'package:grain/meter/meter_controller.dart';
 import 'package:grain/exposure/mode.dart';
 import 'package:grain/meter/meter_screen.dart';
@@ -108,6 +109,48 @@ void main() {
         });
       }
     }
+  }
+
+  for (final landscape in const [true, false]) {
+    testWidgets('a panoramic frame (${landscape ? 'sideways' : 'upright'}) '
+        'fits the viewfinder', (t) async {
+      t.view.physicalSize = const Size(360, 800) * 3;
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      final gear = GearController.inMemory(library: library);
+      addTearDown(gear.dispose);
+      final pano = Body(
+        id: 'pano',
+        make: body.make,
+        model: '35 mm insert',
+        mount: body.mount,
+        format: FilmFormat.pano65,
+        frames: 21,
+        shutter: body.shutter,
+      );
+      await t.runAsync(() async {
+        await gear.selectBody(pano);
+        await gear.selectLens(longest);
+      });
+      final c = MeterController(source: FakeMeterSource(), gear: gear.setup);
+      addTearDown(c.dispose);
+      if (c.frameLandscape != landscape) c.toggleFrameOrientation();
+      await t.pumpWidget(
+        MaterialApp(
+          theme: grainTheme(),
+          home: MeterScreen(
+            controller: c,
+            rolls: inMemoryRolls(),
+            gear: gear,
+            haptics: _NoHaptics(),
+          ),
+        ),
+      );
+      await c.resume();
+      await t.pump();
+      expect(t.takeException(), isNull);
+      expect(find.text('Pano 24×65'), findsOneWidget);
+    });
   }
 
   test('the longest lens label is the zoom chip a narrow phone must fit', () {

@@ -5,6 +5,10 @@ import 'package:grain/exposure/scales.dart';
 enum FilmFormat {
   f135('135', '35 mm', 36, 24, 36),
   half('135-half', 'Half frame', 18, 24, 72),
+  // 35 mm film through a medium-format back (inserts, adapters): frames
+  // across the sprockets, about 22 or 21 to a 36-exposure roll.
+  pano56('135-pano56', 'Pano 24×56', 56, 24, 22),
+  pano65('135-pano65', 'Pano 24×65', 65, 24, 21),
   f645('120-645', '6×4.5', 56, 41.5, 15),
   f66('120-66', '6×6', 56, 56, 12),
   f67('120-67', '6×7', 70, 56, 10),
