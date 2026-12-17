@@ -186,36 +186,35 @@ void main() {
     expect(rolls.loadedIn('canon-a1')!.number, 1);
   });
 
-  testWidgets(
-    'a new roll in the other camera leaves the old one loaded',
-    (t) async {
-      await pumpApp(t);
-      await pickBody(t, 'Canon AE-1');
-      await t.tap(find.text(startAnother));
-      await settle(t);
-      expect(find.text('Canon AE-1'), findsWidgets);
-      expect(find.textContaining('Saving finishes'), findsNothing);
-      await back(t);
-      expect(rolls.active, isNull);
-      expect(rolls.rolls, hasLength(1));
-      // No dialog again: the body did not change this time.
-      expect(find.text('Roll 1 is in the Canon A-1'), findsNothing);
+  testWidgets('a new roll in the other camera leaves the old one loaded', (
+    t,
+  ) async {
+    await pumpApp(t);
+    await pickBody(t, 'Canon AE-1');
+    await t.tap(find.text(startAnother));
+    await settle(t);
+    expect(find.text('Canon AE-1'), findsWidgets);
+    expect(find.textContaining('Saving finishes'), findsNothing);
+    await back(t);
+    expect(rolls.active, isNull);
+    expect(rolls.rolls, hasLength(1));
+    // No dialog again: the body did not change this time.
+    expect(find.text('Roll 1 is in the Canon A-1'), findsNothing);
 
-      // Back on the meter (AE-1 selected, roll 1 in A-1): Start roll.
-      await t.tap(find.text('Start roll'));
-      await settle(t);
-      await t.tap(find.text('Save'));
-      await settle(t);
-      expect(find.text('Film: enter a film stock.'), findsNothing);
-      // The editor copied HP5 from roll 1, so Save succeeded.
-      expect(rolls.rolls, hasLength(2));
-      final r1 = rolls.rolls.firstWhere((r) => r.number == 1);
-      expect(r1.status, RollStatus.active);
-      expect(rolls.active!.number, 2);
-      expect(rolls.active!.bodyId, 'canon-ae1');
-      expect(find.text('Log frame 1'), findsOneWidget);
-    },
-  );
+    // Back on the meter (AE-1 selected, roll 1 in A-1): Start roll.
+    await t.tap(find.text('Start roll'));
+    await settle(t);
+    await t.tap(find.text('Save'));
+    await settle(t);
+    expect(find.text('Film: enter a film stock.'), findsNothing);
+    // The editor copied HP5 from roll 1, so Save succeeded.
+    expect(rolls.rolls, hasLength(2));
+    final r1 = rolls.rolls.firstWhere((r) => r.number == 1);
+    expect(r1.status, RollStatus.active);
+    expect(rolls.active!.number, 2);
+    expect(rolls.active!.bodyId, 'canon-ae1');
+    expect(find.text('Log frame 1'), findsOneWidget);
+  });
 
   testWidgets('a new roll from the dialog: the editor is for the new body '
       'and a saved roll logs there', (t) async {
@@ -231,24 +230,25 @@ void main() {
     expect(find.text('Roll 1 is in the Canon A-1'), findsNothing);
   });
 
-  testWidgets('back to a camera with its own roll: no question, its roll logs', (
-    t,
-  ) async {
-    await pumpApp(t);
-    await t.tap(find.text('Log frame 1'));
-    await settle(t);
-    await pickBody(t, 'Canon AE-1');
-    await t.tap(find.text(startAnother));
-    await settle(t);
-    await t.tap(find.text('Save'));
-    await settle(t);
-    await pickBody(t, 'Canon A-1');
-    expect(find.text('Roll 2 is in the Canon AE-1'), findsNothing);
-    expect(find.text('Log frame 2'), findsOneWidget);
-    await pickBody(t, 'Canon AE-1');
-    expect(find.text('Roll 1 is in the Canon A-1'), findsNothing);
-    expect(find.text('Log frame 1'), findsOneWidget);
-  });
+  testWidgets(
+    'back to a camera with its own roll: no question, its roll logs',
+    (t) async {
+      await pumpApp(t);
+      await t.tap(find.text('Log frame 1'));
+      await settle(t);
+      await pickBody(t, 'Canon AE-1');
+      await t.tap(find.text(startAnother));
+      await settle(t);
+      await t.tap(find.text('Save'));
+      await settle(t);
+      await pickBody(t, 'Canon A-1');
+      expect(find.text('Roll 2 is in the Canon AE-1'), findsNothing);
+      expect(find.text('Log frame 2'), findsOneWidget);
+      await pickBody(t, 'Canon AE-1');
+      expect(find.text('Roll 1 is in the Canon A-1'), findsNothing);
+      expect(find.text('Log frame 1'), findsOneWidget);
+    },
+  );
 
   testWidgets('reselecting the same body asks nothing', (t) async {
     await pumpApp(t);

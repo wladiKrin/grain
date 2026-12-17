@@ -76,24 +76,27 @@ void main() {
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  test('starting a roll numbers it and finishes the one in its camera', () async {
-    final a = await start();
-    expect(a.number, 1);
-    expect(rolls.active!.id, a.id);
-    final b = await start();
-    expect(b.number, 2);
-    expect(rolls.active!.id, b.id);
-    final first = rolls.rolls.last;
-    expect(first.status, RollStatus.finished);
-    expect(first.finishedAt, DateTime.utc(2026, 11, 21, 13, 3, 22));
-    expect(rolls.rolls.map((r) => r.number), [2, 1]);
-    final stored = await repo.rolls();
-    expect(stored.map((r) => r.status), [
-      RollStatus.finished,
-      RollStatus.active,
-    ]);
-    expect(rolls.latest!.number, 2);
-  });
+  test(
+    'starting a roll numbers it and finishes the one in its camera',
+    () async {
+      final a = await start();
+      expect(a.number, 1);
+      expect(rolls.active!.id, a.id);
+      final b = await start();
+      expect(b.number, 2);
+      expect(rolls.active!.id, b.id);
+      final first = rolls.rolls.last;
+      expect(first.status, RollStatus.finished);
+      expect(first.finishedAt, DateTime.utc(2026, 11, 21, 13, 3, 22));
+      expect(rolls.rolls.map((r) => r.number), [2, 1]);
+      final stored = await repo.rolls();
+      expect(stored.map((r) => r.status), [
+        RollStatus.finished,
+        RollStatus.active,
+      ]);
+      expect(rolls.latest!.number, 2);
+    },
+  );
 
   group('several loaded rolls', () {
     final a1 = body('a1', 'A-1');
@@ -162,16 +165,19 @@ void main() {
       expect(rolls.activeFrames, isEmpty);
     });
 
-    test('the list shows the current roll, then loaded, then finished', () async {
-      final a = await start(b: a1);
-      await rolls.finishRoll(a.id);
-      final b = await start(b: a1);
-      final c = await start(b: ae1);
-      rolls.selectCamera('a1');
-      expect(rolls.rolls.map((r) => r.id), [b.id, c.id, a.id]);
-      rolls.selectCamera('ae1');
-      expect(rolls.rolls.map((r) => r.id), [c.id, b.id, a.id]);
-    });
+    test(
+      'the list shows the current roll, then loaded, then finished',
+      () async {
+        final a = await start(b: a1);
+        await rolls.finishRoll(a.id);
+        final b = await start(b: a1);
+        final c = await start(b: ae1);
+        rolls.selectCamera('a1');
+        expect(rolls.rolls.map((r) => r.id), [b.id, c.id, a.id]);
+        rolls.selectCamera('ae1');
+        expect(rolls.rolls.map((r) => r.id), [c.id, b.id, a.id]);
+      },
+    );
 
     test('continuing in a camera finishes the roll that was there', () async {
       final a = await start(b: a1);
@@ -189,11 +195,13 @@ void main() {
       final a = await start(b: a1);
       final b = await start(b: ae1);
       await rolls.updateRoll(
-        rolls.loadedIn('a1')!.copyWith(
-          bodyId: () => 'ae1',
-          bodyMake: 'Canon',
-          bodyModel: 'AE-1',
-        ),
+        rolls
+            .loadedIn('a1')!
+            .copyWith(
+              bodyId: () => 'ae1',
+              bodyMake: 'Canon',
+              bodyModel: 'AE-1',
+            ),
       );
       expect(rolls.loaded.map((r) => r.id), [a.id]);
       expect(
@@ -202,23 +210,26 @@ void main() {
       );
     });
 
-    test('loading again: back to loaded, the one in its camera finished', () async {
-      final a = await start(b: a1);
-      await rolls.finishRoll(a.id);
-      final b = await start(b: a1);
-      await rolls.reopenRoll(a.id);
-      final again = rolls.rolls.firstWhere((r) => r.id == a.id);
-      expect(again.isActive, isTrue);
-      expect(again.finishedAt, isNull);
-      expect(rolls.active!.id, a.id);
-      expect(
-        rolls.rolls.firstWhere((r) => r.id == b.id).status,
-        RollStatus.finished,
-      );
-      final stored = await repo.rolls();
-      expect(stored.firstWhere((r) => r.id == a.id).isActive, isTrue);
-      expect(stored.firstWhere((r) => r.id == b.id).isActive, isFalse);
-    });
+    test(
+      'loading again: back to loaded, the one in its camera finished',
+      () async {
+        final a = await start(b: a1);
+        await rolls.finishRoll(a.id);
+        final b = await start(b: a1);
+        await rolls.reopenRoll(a.id);
+        final again = rolls.rolls.firstWhere((r) => r.id == a.id);
+        expect(again.isActive, isTrue);
+        expect(again.finishedAt, isNull);
+        expect(rolls.active!.id, a.id);
+        expect(
+          rolls.rolls.firstWhere((r) => r.id == b.id).status,
+          RollStatus.finished,
+        );
+        final stored = await repo.rolls();
+        expect(stored.firstWhere((r) => r.id == a.id).isActive, isTrue);
+        expect(stored.firstWhere((r) => r.id == b.id).isActive, isFalse);
+      },
+    );
 
     test('load caches the frames of every loaded roll', () async {
       final a = await start(b: a1);
@@ -231,13 +242,16 @@ void main() {
       expect(fresh.activeFrames, hasLength(1));
     });
 
-    test('without a selected camera the newest loaded roll is current', () async {
-      await start(b: a1);
-      final b = await start(b: ae1);
-      final fresh = make();
-      await fresh.load();
-      expect(fresh.active!.id, b.id);
-    });
+    test(
+      'without a selected camera the newest loaded roll is current',
+      () async {
+        await start(b: a1);
+        final b = await start(b: ae1);
+        final fresh = make();
+        await fresh.load();
+        expect(fresh.active!.id, b.id);
+      },
+    );
   });
 
   test('logging is instant: memory updates before the first await', () async {

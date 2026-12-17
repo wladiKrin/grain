@@ -3,10 +3,12 @@ import 'package:grain/gear/gear_controller.dart';
 import 'package:grain/gear/model.dart';
 import 'package:grain/gear/ui/body_picker.dart';
 import 'package:grain/gear/ui/lens_picker.dart';
+import 'package:grain/rolls/model.dart';
 import 'package:grain/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/gear_fixtures.dart';
+import '../../support/rolls_fixtures.dart';
 
 late GearController gear;
 
@@ -69,6 +71,29 @@ void main() {
     expect(find.text('Pentax K1000'), findsNWidgets(2));
     // No camera is selected at the start.
     expect(find.byIcon(Icons.check), findsOneWidget);
+  });
+
+  testWidgets('a camera holding a loaded roll shows the roll', (t) async {
+    final rolls = inMemoryRolls();
+    addTearDown(rolls.dispose);
+    Future<void> start(Body? body, String film) => t.runAsync(
+      () => rolls.startRoll(
+        filmStock: film,
+        filmType: FilmType.bwNeg,
+        boxIso: 400,
+        pushThirds: 0,
+        body: body,
+        size: 36,
+        startFrame: StartFrame.one,
+      ),
+    );
+    await start(libBody('pentax-k1000'), 'Ilford HP5 Plus');
+    await start(null, 'Kodak Tri-X 400');
+    await open(t, () => BodyPickerScreen(gear: gear, rolls: rolls));
+    expect(find.text('35 mm · Roll 1 · Ilford HP5 Plus'), findsOneWidget);
+    expect(find.text('Roll 2 · Kodak Tri-X 400'), findsOneWidget);
+    // Other cameras keep the format alone.
+    expect(find.text('35 mm'), findsWidgets);
   });
 
   testWidgets('star toggles a favorite', (t) async {

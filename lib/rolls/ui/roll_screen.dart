@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../gear/gear_controller.dart';
 import '../../gear/model.dart';
 import '../../quicklog/no_location.dart';
+import '../../quicklog/shooting_permission.dart';
 import '../../settings/settings.dart';
 import '../../ui/haptics.dart';
 import '../../ui/permissions.dart';
@@ -89,20 +89,11 @@ class _RollScreenState extends State<RollScreen> {
 
   void _settingsChanged() => setState(() {});
 
-  static Future<PermissionOutcome> _askNotifications() async =>
-      outcomeOf(await Permission.notification.request());
-
   Future<void> _setShooting(Roll roll, bool on) async {
     final s = widget.settings!;
     if (!on) return s.setShootingRollId(null);
-    final ask = widget.requestNotifications ?? _askNotifications;
-    if (await ask() != PermissionOutcome.granted) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Grain needs the notification permission for this.'),
-        ),
-      );
+    if (!await allowShooting(context, widget.requestNotifications) ||
+        !mounted) {
       return;
     }
     // Quick log logs to the current roll: this one becomes it.

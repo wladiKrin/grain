@@ -416,7 +416,12 @@ class _GrainAppState extends State<GrainApp> {
 
   void _openLibrary() => unawaited(
     _pushLent<void>(
-      (_) => BodyPickerScreen(gear: _gear, onShare: _share, onImport: _import),
+      (_) => BodyPickerScreen(
+        gear: _gear,
+        rolls: _rolls,
+        onShare: _share,
+        onImport: _import,
+      ),
     ),
   );
 
@@ -511,6 +516,7 @@ class _GrainAppState extends State<GrainApp> {
         onOpenSettings: _openSettings,
         onOpenRolls: _openRolls,
         onStartRoll: () => unawaited(_startRoll()),
+        settings: _settings,
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../rolls/roll_controller.dart';
 import '../../ui/theme.dart';
 import '../gear_controller.dart';
 import '../model.dart';
@@ -9,16 +10,21 @@ import 'lens_picker.dart';
 import 'profile_tile.dart';
 import 'share_sheet.dart';
 
-/// "No camera", favorites, then every body grouped by make.
+/// "No camera", favorites, then every body grouped by make. A camera that
+/// holds a loaded roll names it under its format.
 class BodyPickerScreen extends StatelessWidget {
   const BodyPickerScreen({
     super.key,
     required this.gear,
+    this.rolls,
     this.onShare,
     this.onImport,
   });
 
   final GearController gear;
+
+  /// Where the loaded rolls come from; without it no roll is shown.
+  final RollController? rolls;
   final void Function(GearDoc doc)? onShare;
   final VoidCallback? onImport;
 
@@ -54,9 +60,15 @@ class BodyPickerScreen extends StatelessWidget {
     ];
   }
 
+  /// "Roll 12 · Ilford HP5 Plus" for the roll loaded in [bodyId], or null.
+  String? _rollIn(String? bodyId) => switch (rolls?.loadedIn(bodyId)) {
+    final r? => 'Roll ${r.number} · ${r.filmStock}',
+    null => null,
+  };
+
   Widget _tile(BuildContext context, Body b) => ProfileTile(
     title: b.displayName,
-    subtitle: b.format.label,
+    subtitle: [b.format.label, ?_rollIn(b.id)].join(' · '),
     selected: gear.body?.id == b.id,
     favorite: gear.isFavorite(b),
     user: gear.isUser(b),
@@ -72,7 +84,7 @@ class BodyPickerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = context.grain;
     return ListenableBuilder(
-      listenable: gear,
+      listenable: Listenable.merge([gear, rolls]),
       builder: (context, _) {
         final favorites = gear.favoriteBodies;
         final byMake = <String, List<Body>>{};
@@ -121,6 +133,7 @@ class BodyPickerScreen extends StatelessWidget {
             children: [
               ProfileNoneTile(
                 label: 'No camera',
+                subtitle: _rollIn(null),
                 selected: selected == null,
                 onTap: () async {
                   await gear.selectBody(null);
@@ -152,11 +165,13 @@ class ProfileNoneTile extends StatelessWidget {
   const ProfileNoneTile({
     super.key,
     required this.label,
+    this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
+  final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
 
@@ -175,7 +190,21 @@ class ProfileNoneTile extends StatelessWidget {
                 : null,
           ),
           const SizedBox(width: 8),
-          Text(label, style: const TextStyle(fontSize: 16)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: const TextStyle(fontSize: 16)),
+              if (subtitle case final line?)
+                Text(
+                  line,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: context.grain.secondary,
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     ),

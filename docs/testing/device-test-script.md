@@ -294,6 +294,7 @@ For rows that need a roll of 72 frames (7.25) or 40+ frames with snapshots
 | 7.23h | Rolls > the A-1's roll (not current): Switch to this roll | Back on the meter the A-1 is selected and Log frame continues that roll | |
 | 7.23i | On a loaded roll: Finish roll (button under the header), confirm | The roll is finished; the button goes; the menu offers Load again | |
 | 7.23j | Load again on that roll while another roll is in its camera | The confirm names the roll it finishes; after Load, this roll is loaded and current, the other finished | |
+| 7.23k | Library (▾ on the camera chip) with rolls loaded (7.23e) | Under each camera holding a roll, in grey: "35 mm · Roll N · film"; other cameras show the format alone; "No camera" shows its roll when one is loaded without a camera | |
 | 7.24 | Make a backup with a roll loaded in the Canon A-1 (Settings > Export everything, 8.5), then on a phone start its import (Settings > Import everything, 8.6) and, in the seconds the import runs, start a roll in the Canon A-1 from the meter | One loaded roll in the A-1 afterwards, the one started here (see 8.8) | |
 | 7.25 | Cold start as in 1.7 with an active roll of 72 frames; read `TotalTime` and `adb logcat -d \| grep Displayed` (startup loads settings, gear library, snapshot dir, gear and rolls in parallel) | The meter is up in 1.5 s or less; TotalTime ____ ms | |
 | 7.26 | At 360 px width (display size set small), Start roll: look at the two side-by-side Under / Over latitude dials (32 px values) on colour negative (−2 / +3) and after a few detents to −2½ / +3½ | Values and their neighbours fit; nothing overflows or overlaps; a swipe on one dial never moves the other | |
@@ -345,6 +346,7 @@ the app". "App closed" means swiped away from Recents.
 | 7b.16 | Finish the roll in the app | The notification goes; the widgets and tile say "No roll loaded" and a tap opens the app | |
 | 7b.17 | Reboot with Shooting on; open the app | No notification after the reboot until the app is opened; then it is back | |
 | 7b.18 | Two loaded rolls (7.23e). Shooting on for one; in the app pick the other roll's camera | The notification now says the other roll's number and logs to it; picking a camera without a roll hides it, and picking a roll's camera again (or continuing the roll there) brings it back | |
+| 7b.19 | Meter with a roll in the selected camera: tap the bell left of the viewfinder button | Shooting turns on (permission prompt the first time), the bell fills, the notification appears; tap again: off. No bell on a camera without a roll | |
 
 ## 8. Export roll, export/import everything, auto-backup restore
 

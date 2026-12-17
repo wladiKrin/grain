@@ -78,7 +78,8 @@ manager to install apps when asked).
 ### Quick log
 For cameras that meter for themselves: log the next frame (time, place and
 settings) in one tap, without opening the meter.
-- **Roll notification:** turn on Shooting on the roll for a quiet notification
+- **Roll notification:** turn on Shooting (the bell on the meter, or on the
+  roll) for a quiet notification
   with **Log** and **Undo**, also on the lock screen (which shows the frame
   count and settings, never the film or a place).
 - **Home-screen widgets:** a small one with Log, and a larger one that also

@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/round_button.dart';
 import '../../ui/theme.dart';
 
-/// Film format or roll status on the left; viewfinder toggle and settings
-/// right.
+/// Film format or roll status on the left; Shooting (with a roll),
+/// viewfinder toggle and settings right.
 class MeterHeader extends StatelessWidget {
   const MeterHeader({
     super.key,
@@ -13,6 +13,8 @@ class MeterHeader extends StatelessWidget {
     required this.viewfinderOn,
     required this.onToggleViewfinder,
     required this.onOpenSettings,
+    this.shooting,
+    this.onToggleShooting,
   });
 
   final String title;
@@ -22,6 +24,11 @@ class MeterHeader extends StatelessWidget {
   final bool viewfinderOn;
   final VoidCallback onToggleViewfinder;
   final VoidCallback onOpenSettings;
+
+  /// Whether the Shooting notification is on for the roll the meter logs
+  /// to; null hides the button (no roll logs).
+  final bool? shooting;
+  final VoidCallback? onToggleShooting;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +60,20 @@ class MeterHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (shooting case final on?) ...[
+          RoundButton(
+            filled: on,
+            toggled: on,
+            semanticLabel: 'Shooting',
+            onPressed: onToggleShooting ?? () {},
+            child: Icon(
+              on
+                  ? Icons.notifications_active
+                  : Icons.notifications_none_outlined,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
         RoundButton(
           filled: viewfinderOn,
           toggled: viewfinderOn,

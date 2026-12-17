@@ -10,9 +10,11 @@ import '../exposure/scales.dart';
 import '../exposure/solver.dart';
 import '../gear/gear_controller.dart';
 import '../metering/reading.dart';
+import '../quicklog/shooting_permission.dart';
 import '../rolls/model.dart';
 import '../rolls/push.dart';
 import '../rolls/roll_controller.dart';
+import '../settings/settings.dart';
 import '../ui/haptics.dart';
 import '../ui/permissions.dart';
 import '../ui/theme.dart';
@@ -45,6 +47,8 @@ class MeterScreen extends StatefulWidget {
     this.onBodyCycled,
     this.requestCameraPermission,
     this.openSettings,
+    this.settings,
+    this.requestNotifications,
   });
 
   final MeterController controller;
@@ -82,6 +86,12 @@ class MeterScreen extends StatefulWidget {
 
   /// Opens the system settings (default: the app's settings page).
   final OpenSettings? openSettings;
+
+  /// Holds the Shooting button (quick log); without it there is none.
+  final Settings? settings;
+
+  /// Asks for the notification permission; defaults to the system prompt.
+  final Future<PermissionOutcome> Function()? requestNotifications;
 
   @override
   State<MeterScreen> createState() => _MeterScreenState();
@@ -352,7 +362,11 @@ class _MeterScreenState extends State<MeterScreen> {
                   spacing: 12,
                   children: [
                     ListenableBuilder(
-                      listenable: Listenable.merge([_gear, _rolls]),
+                      listenable: Listenable.merge([
+                        _gear,
+                        _rolls,
+                        widget.settings,
+                      ]),
                       builder: (context, _) => _gearHeader(viewfinderOn),
                     ),
                     ListenableBuilder(
@@ -445,9 +459,21 @@ class _MeterScreenState extends State<MeterScreen> {
     );
   }
 
+  /// Turns the Shooting notification on for the current roll, or off.
+  Future<void> _toggleShooting(Roll roll, bool on) async {
+    final s = widget.settings!;
+    if (!on) return s.setShootingRollId(null);
+    if (!await allowShooting(context, widget.requestNotifications)) return;
+    await s.setShootingRollId(roll.id);
+  }
+
   Widget _gearHeader(bool viewfinderOn) {
     final body = _gear.body;
     final roll = _rolls.active;
+    final s = widget.settings;
+    final shooting = s != null && roll != null && _rolls.logsFor(body)
+        ? s.shootingRollId == roll.id
+        : null;
     return MeterHeader(
       title: _statusLine(body?.format.label ?? 'Free mode'),
       subtitle: roll != null && _rolls.logsFor(body) && roll.pushThirds != 0
@@ -455,6 +481,8 @@ class _MeterScreenState extends State<MeterScreen> {
           : null,
       viewfinderOn: viewfinderOn,
       onToggleViewfinder: _c.toggleViewfinder,
+      shooting: shooting,
+      onToggleShooting: () => unawaited(_toggleShooting(roll!, !shooting!)),
       onOpenSettings: widget.onOpenSettings ?? () {},
     );
   }
