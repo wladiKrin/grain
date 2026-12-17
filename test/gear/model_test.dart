@@ -11,6 +11,16 @@ void main() {
     expect(FilmFormat.byId('nope'), isNull);
   });
 
+  test('panoramic 35 mm formats', () {
+    expect(FilmFormat.byId('135-pano56'), FilmFormat.pano56);
+    expect(FilmFormat.byId('135-pano65'), FilmFormat.pano65);
+    expect(FilmFormat.pano56.label, 'Pano 24×56');
+    expect(FilmFormat.pano65.label, 'Pano 24×65');
+    expect(FilmFormat.pano65.aspect(landscape: true), closeTo(65 / 24, 1e-12));
+    expect(FilmFormat.pano56.defaultFrames, 22);
+    expect(FilmFormat.pano65.defaultFrames, 21);
+  });
+
   const body = Body(
     id: 'x',
     make: 'M',
