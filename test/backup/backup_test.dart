@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grain/version.dart';
 import 'package:grain/backup/backup.dart';
 import 'package:grain/exposure/mode.dart';
 import 'package:grain/gear/gear_controller.dart';
@@ -471,7 +472,7 @@ void main() {
     ) as Map<String, Object?>;
     expect(top['schema'], 1);
     expect(top['type'], 'grain-backup');
-    expect(top['app'], '1.0.0');
+    expect(top['app'], appVersion);
     expect(top['exportedAt'], startsWith('2026-11-21T00:00:00'));
     expect(top['favorites'], {
       'body': ['my-a1'],

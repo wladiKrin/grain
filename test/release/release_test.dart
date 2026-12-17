@@ -5,19 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:grain/version.dart';
 
 void main() {
-  test('version is 1.0.0 build 1 everywhere', () {
+  test('version is 1.0.1 build 5 everywhere', () {
     expect(
       RegExp(
         r'^version: (.+)$',
         multiLine: true,
       ).firstMatch(File('pubspec.yaml').readAsStringSync())!.group(1),
-      '$appVersion+1',
+      '$appVersion+5',
     );
-    expect(appVersion, '1.0.0');
-    expect(
-      File('fastlane/metadata/android/en-US/changelogs/1.txt').existsSync(),
-      isTrue,
-    );
+    expect(appVersion, '1.0.1');
+  });
+
+  test('each APK versionCode has the same changelog', () {
+    String log(int code) => File(
+      'fastlane/metadata/android/en-US/changelogs/$code.txt',
+    ).readAsStringSync();
+    expect(log(5002), log(5001));
+    expect(log(5004), log(5001));
+    expect(log(5001).trim().length, inInclusiveRange(1, 500));
   });
 
   test('store texts fit F-Droid limits', () {

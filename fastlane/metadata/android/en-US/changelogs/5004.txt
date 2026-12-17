@@ -1,0 +1,6 @@
+- Quick log: log frames from a notification, home-screen widgets, a Quick Settings tile or app shortcuts, also on the lock screen, with optional location
+- Several cameras: one loaded roll per camera; the meter switches rolls with the camera. Switch, finish or load a roll again from its screen
+- Shooting bell on the meter; the camera list shows each camera's roll and frames
+- Panoramic 35 mm formats, 24×56 and 24×65
+- Frames without a location are marked
+- Reproducible builds
