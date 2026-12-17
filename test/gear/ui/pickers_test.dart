@@ -88,10 +88,18 @@ void main() {
       ),
     );
     await start(libBody('pentax-k1000'), 'Ilford HP5 Plus');
+    await t.runAsync(() async {
+      for (var i = 0; i < 3; i++) {
+        await rolls.logFrame(const Exposure(aperture: 8));
+      }
+    });
     await start(null, 'Kodak Tri-X 400');
     await open(t, () => BodyPickerScreen(gear: gear, rolls: rolls));
-    expect(find.text('35 mm · Roll 1 · Ilford HP5 Plus'), findsOneWidget);
-    expect(find.text('Roll 2 · Kodak Tri-X 400'), findsOneWidget);
+    expect(
+      find.text('35 mm · Roll 1 · 3/36 · Ilford HP5 Plus'),
+      findsOneWidget,
+    );
+    expect(find.text('Roll 2 · 0/36 · Kodak Tri-X 400'), findsOneWidget);
     // Other cameras keep the format alone.
     expect(find.text('35 mm'), findsWidgets);
   });

@@ -60,11 +60,18 @@ class BodyPickerScreen extends StatelessWidget {
     ];
   }
 
-  /// "Roll 12 · Ilford HP5 Plus" for the roll loaded in [bodyId], or null.
-  String? _rollIn(String? bodyId) => switch (rolls?.loadedIn(bodyId)) {
-    final r? => 'Roll ${r.number} · ${r.filmStock}',
-    null => null,
-  };
+  /// "Roll 12 · 8/36 · Ilford HP5 Plus" (frames logged of the roll size) for
+  /// the roll loaded in [bodyId], or null.
+  String? _rollIn(String? bodyId) {
+    final r = rolls?.loadedIn(bodyId);
+    if (r == null) return null;
+    final shot = rolls!.frameCount(r.id);
+    return [
+      'Roll ${r.number}',
+      if (shot != null) '$shot/${r.size}',
+      r.filmStock,
+    ].join(' · ');
+  }
 
   Widget _tile(BuildContext context, Body b) => ProfileTile(
     title: b.displayName,
