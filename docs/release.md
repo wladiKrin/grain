@@ -276,14 +276,13 @@ commit hash, checks its build against the developer-signed APK at `binary`
 and ships that APK, signed with your key (`AllowedAPKSigningKeys`). Three
 APKs: armeabi-v7a (`N * 1000 + 1`), arm64-v8a (`+ 2`), x86_64 (`+ 4`).
 
-The recipe's build entries still name v1.0.0 (commit `ea8f76cd`), with the
-new versionCodes 1001, 1002 and 1004. v1.0.0 predates the versionCode scheme
-(its APKs are 1001, 2001 and 4001) and its GitHub APKs are obfuscated, so
-these entries do not build or verify as they stand. The first reproducible
-release is 1.0.1 with build number 5: once `v1.0.1` is tagged and its APKs
-are on GitHub (see "Release flow"), set the three entries to
-`versionName: 1.0.1`, versionCodes 5001, 5002 and 5004, and the tag's full
-commit hash, and `CurrentVersion: 1.0.1`, `CurrentVersionCode: 5004`.
+The recipe's build entries name 1.0.1 (tag `v1.0.1`, commit `cc9c3726`),
+versionCodes 5001, 5002 and 5004, the first reproducible release. v1.0.0
+predates the versionCode scheme (its APKs are 1001, 2001 and 4001) and its
+GitHub APKs are obfuscated, so it is not in the recipe. For each release,
+once its tag is pushed and its APKs are on GitHub (see "Release flow"), set
+the three entries to the new `versionName`, versionCodes and the tag's full
+commit hash, and `CurrentVersion` / `CurrentVersionCode`.
 
 What the recipe does, and why:
 
@@ -431,6 +430,13 @@ and added v1 files (see "Reproducible builds"). Nothing in Grain's build had
 to change for byte-identical output: building at F-Droid's paths with the
 recipe's own commands was enough; no `-ffile-prefix-map`, timestamp or build
 ID changes were needed.
+
+Result on 2026-12-17, tag `v1.0.1` (commit `cc9c3726`, versionCodes 5001,
+5002 and 5004), same image and recipe, with `binary` pointing at the
+release-key-signed APKs from `build_release.sh` served locally: `fdroid
+build` of all three logged "compared built binary to supplied reference
+binary successfully" and "supplied reference binary has allowed signer
+352354f7...10b0", then `BUILD OK`.
 
 ### Merge request
 

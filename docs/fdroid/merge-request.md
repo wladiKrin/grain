@@ -101,9 +101,10 @@ meters on F-Droid, Grain:
   in the repo), then signed. Checked locally on 2026-11-27: `fdroid build`
   with a throwaway-signed `binary` reported all three builds as matching
   the reference binary (its signature copied onto F-Droid's build verifies),
-  and the unsigned APKs are byte-identical (`cmp`). The first release built
-  this way is 1.0.1 (versionCodes 5001, 5002, 5004); the build entries will
-  move to it once it is tagged and its APKs are on GitHub.
+  and the unsigned APKs are byte-identical (`cmp`). The build entries are
+  1.0.1 (versionCodes 5001, 5002, 5004), the first release built this way;
+  on 2026-12-17 `fdroid build` of all three passed the same check against
+  the release-key-signed APKs.
 * [x] Setup abi split if the APK is large and the splitted ones can be much smaller.
   Three builds with `--split-per-abi`, versionCode = build number * 1000 +
   ABI (armeabi-v7a 1, arm64-v8a 2, x86_64 4), set in
@@ -112,8 +113,7 @@ meters on F-Droid, Grain:
 * [x] Only the latest versions should be kept in the metadata before it's merged. If you update the metadata, please replace the old versions with the new ones.
 * [x] Don't add any disabled versions in the metadata.
 * [x] The `commit` field should be the full hash. Please don't use tag or branch in commit.
-  Full hashes. They still point at `v1.0.0` until 1.0.1 is tagged (see
-  above).
+  Full hashes, of tag `v1.0.1`.
 
 ### Pipeline
 
@@ -126,7 +126,9 @@ meters on F-Droid, Grain:
   `fdroid checkupdates --allow-dirty` (up to date) had no findings; on
   2026-11-27 `fdroid build` of the current source with `binary` and
   `AllowedAPKSigningKeys` passed the reproducibility check for 1001, 1002
-  and 1004, and `fdroid lint` and `rewritemeta` passed on this recipe.
+  and 1004, and `fdroid lint` and `rewritemeta` passed on this recipe; on
+  2026-12-17 `fdroid build` of 1.0.1 (5001, 5002, 5004) passed it against
+  the release-key-signed APKs.
   `scanignore: assets/map/basemap.bin` is the bundled offline map, binary
   data made from public-domain Natural Earth by `tool/basemap/` in the repo.
   The remaining scanner warnings are devtools Roboto fonts inside the
